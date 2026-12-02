@@ -1,0 +1,41 @@
+Verification, Benchmark & Core Entrypoint Licensing Notice (`scripts/`)
+
+Copyright © 2026 CognitiveInsight LLC
+
+Scripts in this directory fall into two explicitly designated tiers (see `../LICENSING.md`):
+
+1. **Apache License, Version 2.0** (`../licenses/Apache-2.0.txt`) — Designated
+   independent verification, audit, ablation, and standalone benchmark harnesses:
+   - `verify_openmodel.py`
+   - `verify_scaling_invariance.py`
+   - `benchmark_governance_cost.py`
+   - `benchmark_frozen_vs_openmodel.py`
+   - `benchmark_tiered_hashing.py`
+   - `run_1b_validation.py`
+   - `compare_real_models.py`
+   - `compare_baselines_three_way.py`
+   - `compare_four_arms.py`
+   - `compute_prohibited_jacobians.py`
+   - `run_differential_analysis.py`
+   - `run_transition_independence.py`
+   - `run_compositional_knowledge.py`
+   - `run_extended_learning.py`
+   - `run_multi_seed.py`
+   - `run_scaling_study.py`
+   - `measure_canary_acquisition.py`
+   - `analyze_canary_margins.py`
+   - `profile_governance_overhead.py`
+   - `profile_500m_overhead.py`
+   - `ablate_ckpt_accum.py`
+   - `ablate_medical_multiseed.py`
+   - `investigate_medical_degradation.py`
+   - `preserve_scaling_archive.py`
+   - `export_manuscript_docx.py`
+
+2. **Business Source License 1.1 (BUSL-1.1)** (`../LICENSE`, Change Date:
+   January 1, 2029 -> Apache-2.0) — Core OpenModel training, tokenizer,
+   generation, and pipeline entrypoints:
+   - `train.py`
+   - `train_tokenizer.py`
+   - `generate.py`
+   - `run_full_pipeline.py`

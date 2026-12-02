@@ -2,7 +2,7 @@
 
 [![Project Website](https://img.shields.io/badge/GitHub%20Pages-Live%20Results%20%26%20Guide-0ea5e9)](https://denzilgreenwood.github.io/OpenModel/)
 [![CPU CI](https://github.com/DenzilGreenwood/OpenModel/actions/workflows/ci.yml/badge.svg)](https://github.com/DenzilGreenwood/OpenModel/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-34d399)](LICENSE)
+[![License: BUSL-1.1 | Apache-2.0 | CC BY 4.0](https://img.shields.io/badge/License-BUSL--1.1%20%7C%20Apache--2.0%20%7C%20CC--BY--4.0-fbbf24)](LICENSING.md)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
 [![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-ee4c2c)](pyproject.toml)
 
@@ -66,6 +66,7 @@ python scripts/run_1b_validation.py
 - [`artifacts/v2_validation/`](artifacts/v2_validation/) — SHA-256-manifested raw JSON/CSV experiment outputs and `pytest_full_log.txt`.
 - [`archives/scaling-study-v1/`](archives/scaling-study-v1/) — Preserved original v1 scaling study and 32 compartment binary hashes.
 - [`docs/`](docs/) — GitHub Pages static site (`https://denzilgreenwood.github.io/OpenModel/`).
+- [`LICENSING.md`](LICENSING.md), [`LICENSE`](LICENSE), [`licenses/`](licenses/), [`NOTICE`](NOTICE), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), [`CITATION.cff`](CITATION.cff) — Multi-tier licensing (`BUSL-1.1`, `Apache-2.0`, `CC-BY-4.0`) and citation metadata.
 
 ---
 
@@ -115,3 +116,22 @@ Checkpoints saved by `GovernedTrainer.save_checkpoint` separate parameter and op
 - **Contributing Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - **Threat Model & Vulnerability Disclosure:** [`SECURITY.md`](SECURITY.md)
 - **Additional Reproduction Commands:** [`EXPERIMENTAL_METHODOLOGY.md`](EXPERIMENTAL_METHODOLOGY.md), [`PAPER_SCALING_RESULTS.md`](PAPER_SCALING_RESULTS.md), [`SCALING_REPORT.md`](SCALING_REPORT.md)
+
+---
+
+## Licensing
+
+OpenModel follows a research-accessible, source-available licensing model intended to encourage scientific collaboration, independent verification and responsible commercial development (see [`LICENSING.md`](LICENSING.md) for the complete component matrix):
+
+- **Core OpenModel implementation:** Business Source License 1.1 (`BUSL-1.1` — [`LICENSE`](LICENSE), Change Date: `January 1, 2029` → `Apache-2.0`).
+- **Designated independent verification and benchmark tools:** Apache License, Version 2.0 ([`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt), [`tests/LICENSE`](tests/LICENSE), [`scripts/LICENSE`](scripts/LICENSE)).
+- **Original research papers and mathematical documentation:** Creative Commons Attribution 4.0 International (`CC BY 4.0` — [`licenses/CC-BY-4.0.txt`](licenses/CC-BY-4.0.txt), [`manuscript/LICENSE`](manuscript/LICENSE)).
+- **Model weights:** Separately specified model licenses ([`models/LICENSE`](models/LICENSE)).
+- **Third-party datasets and dependencies:** Their respective original licenses ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)).
+
+Academic research, education, independent replication, non-production experimentation and technical evaluation are encouraged. Commercial production use of BUSL-covered software requires a separate license from CognitiveInsight LLC until the applicable Change Date.
+
+OpenModel is source-available and is not represented as OSI-approved open-source software before its applicable license transition.
+
+**Commercial licensing, academic partnerships and research collaboration:**  
+CognitiveInsight LLC · [founder@cognitiveinsight.ai](mailto:founder@cognitiveinsight.ai) · https://cognitiveinsight.ai/OpenModel

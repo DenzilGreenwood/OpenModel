@@ -1,0 +1,28 @@
+CognitiveInsight OpenModel v1.0 — Copyright and Attribution Notice
+Copyright © 2026 CognitiveInsight LLC
+Author and Original Developer: Denzil James Greenwood
+
+This repository contains components governed by distinct licenses (see LICENSING.md):
+
+1. Core OpenModel architecture, governance algebra, governed optimizer/learning
+   engine, provenance-aware attention & KV cache, and cryptographic freeze
+   auditor:
+   Licensed under Business Source License 1.1 (BUSL-1.1) — see LICENSE and
+   licenses/BUSL-1.1.txt.
+   Change Date: January 1, 2029 -> Apache License, Version 2.0.
+
+2. Designated independent verification tools, standalone benchmark harnesses,
+   and evaluation suites (see scripts/LICENSE and tests/LICENSE):
+   Licensed under the Apache License, Version 2.0 — see licenses/Apache-2.0.txt.
+
+3. Original research papers, mathematical exposition, empirical reports, and
+   project website documentation (manuscript/, docs/, *.md reports):
+   Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0) —
+   see manuscript/LICENSE and licenses/CC-BY-4.0.txt.
+
+4. Trained model weights (models/LICENSE) and third-party datasets/dependencies
+   (THIRD_PARTY_NOTICES.md) remain subject to their respective separate licenses.
+
+Commercial Licensing Contact: founder@cognitiveinsight.ai
+Project Website: https://cognitiveinsight.ai/OpenModel
+Repository: https://github.com/DenzilGreenwood/OpenModel

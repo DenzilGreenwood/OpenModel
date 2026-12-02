@@ -73,7 +73,7 @@
   },
   "artifacts/v2_validation/pytest_full_log.txt": {
     "bytes": 3660,
-    "sha256": "4ad78a3f602be365cfc5dd8b7c69a3fe9daf851832bfc8f705ea596199d147b4"
+    "sha256": "408570470ea6c0dae7a15555ae0a590308f2fe495fa71d10e7f512dd6f231058"
   },
   "artifacts/v2_validation/scale_1b_benchmark.csv": {
     "bytes": 1342,
@@ -111,16 +111,20 @@
     "bytes": 6151,
     "sha256": "3773459618076bc4493622ad73196857fa018b7eaaede627281c0282b1eddd43"
   },
+  "manuscript/LICENSE": {
+    "bytes": 892,
+    "sha256": "36d5380fa4a4a4f7ce6563644769af946a9a98d06153f48db57abc00fa9d1aab"
+  },
   "manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md": {
     "bytes": 4154,
     "sha256": "a762802d6af03949020447a92231787f0064a760846812c1c7bc0f08d9f9e79f"
   },
   "manuscript/OpenModel_v1_Empirical_Study.docx": {
-    "bytes": 73108,
-    "sha256": "0540e4f0ad68937a4aa1c8ae3b80fe8376543390dce766cae87f17f6dc680337"
+    "bytes": 73797,
+    "sha256": "89bb299cf67243406ab4e8bf8ea385a7e2f0b782c593f3462bc0ffaf0aa2a9c1"
   },
   "manuscript/OpenModel_v1_Empirical_Study.md": {
-    "bytes": 59160,
-    "sha256": "d2fef79973eae293b016be093ceb10fa412584e02fa4409cce7dbf7994f4d30c"
+    "bytes": 60880,
+    "sha256": "2a2438ca8b3c2c4cfe71bd239b6d77a89e0c7a38364be5621279c829b1cbf124"
   }
 }

@@ -1,0 +1,18 @@
+Research Papers and Mathematical Documentation License — Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright © 2026 CognitiveInsight LLC.
+Author: Denzil James Greenwood (CognitiveInsight LLC)
+
+Except where otherwise indicated, the original research text, mathematical
+exposition, empirical tables, diagrams, and documentation in this directory
+(`manuscript/`) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0):
+
+    https://creativecommons.org/licenses/by/4.0/
+
+Full license text is included at `../licenses/CC-BY-4.0.txt`.
+
+The OpenModel software implementation (`openmodel/`, core pipeline scripts) is
+licensed separately under Business Source License 1.1 (BUSL-1.1; see `../LICENSE`),
+and designated independent verification/benchmark tools are licensed under the
+Apache License, Version 2.0 (see `../licenses/Apache-2.0.txt`).

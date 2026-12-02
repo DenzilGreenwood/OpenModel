@@ -7,6 +7,29 @@
 
 ---
 
+## Copyright and Research License
+
+**OpenModel: Governance-Conditioned Neural Learning and Computation**  
+*Mathematical Foundations, Controlled Knowledge Acquisition, Differential Dependencies and Empirical Scaling from 35 Million to 1.04 Billion Parameters.*
+
+**Author:** Denzil James Greenwood  
+**Affiliation:** CognitiveInsight LLC  
+**Copyright © 2026 CognitiveInsight LLC.**
+
+Except where otherwise indicated, the original text, mathematical exposition, diagrams and research documentation contained in this publication are licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**:  
+https://creativecommons.org/licenses/by/4.0/
+
+Readers are encouraged to reproduce, evaluate, criticize, cite and extend the research, provided appropriate attribution is given and modifications are identified.
+
+The OpenModel software implementation is licensed separately under the **Business Source License 1.1 (BUSL-1.1)** (`LICENSE`), with designated independent verification and benchmark tools licensed under the **Apache License, Version 2.0**. This publication does not independently grant rights to separately licensed software, model weights, datasets, patents, trademarks or third-party materials.
+
+The research describes experimental architectures and preliminary scientific findings. It does not constitute a warranty of regulatory compliance, clinical suitability, financial suitability, mathematical completeness or fitness for production deployment. Independent scientific verification is encouraged.
+
+**Research collaboration and commercial licensing inquiries:**  
+[founder@cognitiveinsight.ai](mailto:founder@cognitiveinsight.ai) · https://cognitiveinsight.ai/OpenModel
+
+---
+
 ## Abstract
 
 We present an end-to-end empirical characterization and revised mathematical audit of **OpenModel v1.0**, a governance-conditioned Small Language Model (SLM) architecture integrating byte-level capability authorization (`g`, `C_i`), Warshall-closed information-flow preorders (`Φ`), directed learning matrices (`Ω`), provenance-quarantined causal attention, and disjoint optimizer-state compartmentalization (`Z_δ`) across five architectural scales from **`34.6M` (`slm-35m`) to `1,044.5M` (`slm-1b`) parameters** (`35M–514M` full checkpoint scaling study plus `1.04B` validation with frozen-optimizer CPU offload on a single `16 GB` GPU). For `OM-R005` freeze verification, we establish a **boundary-exact plus in-loop bounded-window tiered verifier** combining every-step tensor-handle metadata checks, reused pinned-memory multi-threaded rolling SHA-256 shards (`16 MB` per-step budget), double-buffered async CUDA copy streams, and domain-separated (`0x00`/`0x01`) Merkle seals at phase and export boundaries. To distinguish native runtime governance from ordinary `requires_grad=False` weight freezing, we report a four-arm matched `35M` trajectory study, interleaved throughput benchmarks against Conventional Frozen across all five scales (`35M–1.04B`), direct component profiling on `slm-500m`, three-seed medical data-composition ablations at `slm-250m`, three-seed reproducibility trials, stochastic Rademacher differential dependency audits across six parameter scales (`tiny` through `slm-1b`), full counterfactual learning-transition invariance proofs ($T_P(Z, D_M^A) = T_P(Z, D_M^B)$), a `25.0M`-token real-text comparison with three-way document holdouts, and a zero-joint-training compositional knowledge study combining medical and financial facts. Across all tested regimes, OpenModel enforces `0.0` parameter drift, `0.0` optimizer moment/scheduler mutation, `0.0` public canary logit leakage, and `5/5` runtime governance checks (vs. `0/5` for both unrestricted and conventional frozen baselines), achieves `3.44x–4.76x` faster full-state cryptographic sealing via pinned parallel hashing (`4.48–5.49 GB/s`), retains `85.5%–96.6%` of Conventional Frozen throughput while double-buffer-auditing every single training step (`96.56%` at `1.04B` with `+2.17%` audit delta above un-audited OpenModel), and reaches **`1.000`** 4-way compositional accuracy under provenance-scoped KV execution—while exposing concrete architectural bottlenecks in naive simultaneous dense expert addition (`0.5625` 4-way accuracy), linear full-coverage audit windows (`M` audits), and repeated-epoch legal overfitting (`0.375` vs. `0.542` cloze).

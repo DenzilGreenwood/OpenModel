@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "OpenModel v1.0: Governance-Conditioned Neural Learning and Computation"
+message: "If you cite this software or empirical study, please cite both the repository and the CC BY 4.0 empirical manuscript below."
+type: software
+authors:
+  - family-names: Greenwood
+    given-names: Denzil James
+    affiliation: CognitiveInsight LLC
+    email: founder@cognitiveinsight.ai
+version: "1.0.0"
+date-released: "2026-12-02"
+license: BUSL-1.1
+repository-code: "https://github.com/DenzilGreenwood/OpenModel"
+url: "https://cognitiveinsight.ai/OpenModel"
+keywords:
+  - governance-conditioned neural learning
+  - information-flow control
+  - compartmentalization
+  - mixture-of-experts
+  - verifiable ai
+preferred-citation:
+  type: article
+  title: "Governance-Conditioned Neural Learning: An Empirical Study of Knowledge Isolation, Differential Dependencies and Computational Scalability from 35 Million to 1.04 Billion Parameters"
+  authors:
+    - family-names: Greenwood
+      given-names: Denzil James
+      affiliation: CognitiveInsight LLC
+  year: 2026
+  publisher:
+    name: CognitiveInsight LLC
+  url: "https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md"

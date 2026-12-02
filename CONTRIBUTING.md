@@ -2,6 +2,8 @@
 
 Thank you for testing, auditing, or collaborating on **OpenModel**! Whether you want to reproduce the scaling benchmarks on your own GPU, try breaking a governance boundary, or tackle one of the open architectural bottlenecks (`L1–L7`), this guide gets you running in under a minute.
 
+> **Multi-Tier Licensing Note:** OpenModel's core architecture, governance algebra, optimizer, provenance attention, and cryptographic auditor (`openmodel/`) are **source-available under BUSL-1.1** ([`LICENSE`](LICENSE), `Change Date: January 1, 2029` → `Apache-2.0`; free for academic research, independent verification, benchmarking, and controlled non-production PoCs). Designated verification/benchmark tools (`tests/`, `scripts/verify_*.py`, `scripts/benchmark_*.py`, etc.) are **Apache-2.0** ([`licenses/Apache-2.0.txt`](licenses/Apache-2.0.txt)), and research manuscripts/docs are **CC BY 4.0** ([`licenses/CC-BY-4.0.txt`](licenses/CC-BY-4.0.txt)). See [`LICENSING.md`](LICENSING.md) before redistributing or opening commercial PRs.
+
 ---
 
 ## 1. Quick Local Setup & 60-Second CPU Audit

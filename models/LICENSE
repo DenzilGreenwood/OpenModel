@@ -1,0 +1,13 @@
+Trained Model Weights License Notice
+
+Copyright © 2026 CognitiveInsight LLC
+
+Trained OpenModel weights, compartment `.safetensors` files, and optimizer
+checkpoints are NOT distributed in this source repository.
+
+Any trained model checkpoints released separately by CognitiveInsight LLC are
+governed by their own model-specific license attached to the weight release,
+not automatically by BUSL-1.1, Apache-2.0, or CC BY 4.0.
+
+Commercial Licensing Contact: founder@cognitiveinsight.ai
+Project Website: https://cognitiveinsight.ai/OpenModel

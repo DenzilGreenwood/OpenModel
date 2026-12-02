@@ -7,7 +7,7 @@ name = "openmodel"
 version = "1.0.0"
 description = "OpenModel v1.0 Governance-Conditioned Small Language Model (SLM) with cryptographic capability masks, provenance-quarantined attention, and scalable tiered compartment isolation."
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = {file = "LICENSE"}
 authors = [
     {name = "Denzil James Greenwood"},
 ]
@@ -23,7 +23,7 @@ keywords = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -49,6 +49,7 @@ docs = [
 
 [project.urls]
 Homepage = "https://denzilgreenwood.github.io/OpenModel/"
+Website = "https://cognitiveinsight.ai/OpenModel"
 Repository = "https://github.com/DenzilGreenwood/OpenModel"
 Issues = "https://github.com/DenzilGreenwood/OpenModel/issues"
 Documentation = "https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md"

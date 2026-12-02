@@ -1,0 +1,10 @@
+Independent Verification Test Suite License — Apache License, Version 2.0
+
+Copyright © 2026 CognitiveInsight LLC
+
+All automated verification, compliance, Jacobian, counterfactual, and tiered
+auditor test files in this directory (`tests/`) are designated independent
+verification tools and are licensed under the Apache License, Version 2.0.
+
+See `../licenses/Apache-2.0.txt` for the full license text and `../LICENSING.md`
+for how OpenModel's multi-tier licensing applies across the repository.
