@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenModel v1.0 — Governance-Conditioned Neural Computing</title>
+  <meta name="description" content="OpenModel v1.0: governance-conditioned Small Language Model ({g, c, Ω, Φ}) verified from 35M to 1.04B parameters with 0.0 frozen drift, tiered cryptographic auditing, and reproducible collaboration tools." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="#top" class="brand">
+        <span class="brand-mark">OM</span>
+        <span>OpenModel <small>v1.0</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#overview">Overview</a>
+        <a href="#results">Empirical Results</a>
+        <a href="#test-locally">Test Locally</a>
+        <a href="#collaborate">Collaborate &amp; Bugs</a>
+        <a href="#artifacts">Artifacts</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Report Bug</a>
+        <a class="btn btn-primary" href="https://github.com/DenzilGreenwood/OpenModel" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="pill-row">
+          <span class="pill pill-accent">Apache-2.0 Open Research</span>
+          <span class="pill">Verified 35M → 1.04B Parameters</span>
+          <span class="pill">39 / 39 Automated Tests Passing</span>
+        </div>
+        <h1>Governance-Conditioned Neural Learning:<br />Zero Compartment Drift from 35M to 1.04B</h1>
+        <p class="hero-sub">
+          <strong>OpenModel v1.0</strong> embeds cryptographic capability bytes (<code>g</code>, <code>C_i</code>), Warshall-closed information-flow preorders (<code>Φ</code>), provenance-quarantined causal attention, disjoint AdamW compartments (<code>Z_δ</code>), and tiered Merkle freeze verification directly into PyTorch Transformer execution.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#test-locally">Run 60-Second CPU Audit</a>
+          <a class="btn btn-secondary" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md" target="_blank" rel="noopener">Read Full Study (15 Sections)</a>
+          <a class="btn btn-ghost" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=governance_bypass.yml" target="_blank" rel="noopener">Challenge Isolation / Report Bypass</a>
+          <a class="btn btn-ghost" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=hardware_replication.yml" target="_blank" rel="noopener">Submit Benchmark</a>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <div class="kpi-label">Validated Parameter Range</div>
+            <div class="kpi-value">34.6M → 1.04B</div>
+            <div class="kpi-note">5 architectural scales (`slm-35m` through `slm-1b`), all single-GPU reproducible</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Frozen State &amp; Output Drift</div>
+            <div class="kpi-value">0.0 / 0.0 / 0.0</div>
+            <div class="kpi-note">Public weights, optimizer moments (`m,v`), and public probe logits</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">1.04B Every-Step Audit Speed</div>
+            <div class="kpi-value">96.56%</div>
+            <div class="kpi-note">Of bare Conventional Frozen throughput (`+2.17%` async 16 MB audit delta)</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-label">Scoped KV Composition</div>
+            <div class="kpi-value">1.000 Acc</div>
+            <div class="kpi-note">Zero-joint-training medical + financial facts (`0.5625` naive dense vs `1.000` scoped KV)</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Overview -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why OpenModel? Separating Governance from Naive Weight Freezing</h2>
+          <p>Ordinary <code>requires_grad=False</code> adapters freeze gradients during backprop, but offer <strong>0 / 5</strong> runtime governance guarantees. OpenModel matches Conventional Frozen perplexity within <code>0.01%</code> while enforcing hardware-portable software isolation.</p>
+        </div>
+        <div class="cards-3">
+          <article class="card">
+            <h3>1. Cryptographic Ticket &amp; Op Masks (<code>OM-R001..003</code>)</h3>
+            <p>Every block validates condition byte <code>C_i = 0x7F</code> and per-op <code>GovBit</code> masks (<code>0xF6</code> public, <code>0xFE</code> with experts; <code>B0_ACTION</code> strictly gated). Denied paths return non-eager <code>DENIED</code> sentinels with zero dispatches and pass <code>torch.export</code> Aten graph audits.</p>
+          </article>
+          <article class="card">
+            <h3>2. Provenance Quarantine &amp; BOS Anchor (<code>OM-R004</code>)</h3>
+            <p><code>&lt;BOS&gt;</code> position <code>0</code> is pinned at lattice bottom (<code>0</code>) and masked out of restricted MoE residuals. Cross-domain KV entries carry bitmasks; mid-generation privilege downgrade quarantines tainted positions with <code>0.0</code> drift vs. pure-public runs and zero NaNs.</p>
+          </article>
+          <article class="card">
+            <h3>3. Scalable Tiered Freeze Auditor (<code>OM-R005</code>)</h3>
+            <p>Combines <strong>Tier 1</strong> every-step tensor <code>_version</code>/metadata checks, <strong>Tier 2</strong> reused pinned staging + 4-thread double-buffered async <code>16 MB</code> SHA-256 rolling shards, <strong>Tier 3</strong> domain-separated (<code>0x00</code>/<code>0x01</code>) Merkle roots, and <strong>CPU offload</strong> for frozen optimizer moments (freeing <code>4.80 GB</code> VRAM at <code>1.04B</code>).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Empirical Results -->
+    <section id="results" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Empirical Findings</h2>
+          <p>All numbers below come verbatim from SHA-256-sealed artifacts measured on an <code>NVIDIA RTX 4060 Ti</code> (16 GB VRAM, BF16 autocast / FP32 weights). Epistemic caveats and unresolved limits (<code>L1–L7</code>) remain openly documented.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Empirical Results Tabs">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="scaling">Scaling &amp; Async Overhead (35M–1.04B)</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="hashing">Full-Seal SHA-256 Speedups</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="isolation">Isolation, 4-Arm &amp; Composition</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tamper">Tamper Detection Matrix</button>
+        </div>
+
+        <div id="tab-panel" class="tab-panel" aria-live="polite">
+          <!-- Populated cleanly by app.js with fallback static content -->
+          <noscript>Enable JavaScript to switch empirical tabs, or inspect the JSON/CSV files in artifacts/v2_validation/.</noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Locally -->
+    <section id="test-locally" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Test It Locally in 60 Seconds</h2>
+          <p>Run the full test suite and mathematical compliance checks on any laptop CPU, or run the GPU benchmarks and <code>1.04B</code> scaling suite if you have a CUDA GPU.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Local Verification Commands">
+          <button class="cmd-tab active" data-cmd="cpu">1. CPU Quick Audit (No GPU)</button>
+          <button class="cmd-tab" data-cmd="gpu">2. GPU Tiered Hashing &amp; 1.04B</button>
+          <button class="cmd-tab" data-cmd="paper">3. Paper Validation Scripts</button>
+        </div>
+
+        <div class="code-shell">
+          <div class="code-bar">
+            <span id="cmd-title" class="code-title">CPU Setup + 39 Pytest Tests + OM-R001..OM-R005 Compliance</span>
+            <button id="copy-cmd-btn" class="btn btn-sm btn-ghost" type="button">Copy Commands</button>
+          </div>
+          <pre><code id="cmd-block"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collaboration & Bug Tracking -->
+    <section id="collaborate" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Collaborate, Stress-Test &amp; Report Bugs</h2>
+          <p>We welcome independent audits, red-team isolation challenges, cross-hardware benchmarks, and kernel/formal-verification collaborations via structured GitHub Issue Forms.</p>
+        </div>
+
+        <div class="cards-2">
+          <article class="card action-card">
+            <div class="badge-tag badge-red">Bug Tracker</div>
+            <h3>Report a Bug or Crash</h3>
+            <p>Found a regression, CUDA OOM edge case, broken script, or test failure? File a structured bug report with preset and environment details.</p>
+            <a class="btn btn-secondary" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Open Bug Report →</a>
+          </article>
+
+          <article class="card action-card">
+            <div class="badge-tag badge-amber">Red Team</div>
+            <h3>Report an Isolation / Governance Bypass</h3>
+            <p>Challenge <code>OM-R001..OM-R005</code>, attention KV quarantine, BOS isolation, or Tier 1–3 freeze verification. Review <code>SECURITY.md</code> for scope boundaries.</p>
+            <a class="btn btn-secondary" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=governance_bypass.yml" target="_blank" rel="noopener">Submit Bypass Report →</a>
+          </article>
+
+          <article class="card action-card">
+            <div class="badge-tag badge-blue">Reproducibility</div>
+            <h3>Submit a Hardware Replication</h3>
+            <p>Ran <code>benchmark_tiered_hashing.py</code> or <code>run_1b_validation.py</code> on an RTX 4090, A100, H100, or AMD/CPU box? Share your measurements.</p>
+            <a class="btn btn-secondary" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=hardware_replication.yml" target="_blank" rel="noopener">Submit Benchmark →</a>
+          </article>
+
+          <article class="card action-card">
+            <div class="badge-tag badge-green">Open Research</div>
+            <h3>Propose a Research Collaboration</h3>
+            <p>Help tackle open limitations: fused Triton provenance kernels (<code>L4</code>), sparse/orthogonal multi-expert routing (<code>L1</code>), SMT/Lean Aten IR proofs (<code>L5</code>), or multi-GPU 1B+ pretraining (<code>L2/L7</code>).</p>
+            <a class="btn btn-secondary" href="https://github.com/DenzilGreenwood/OpenModel/issues/new?template=research_collaboration.yml" target="_blank" rel="noopener">Propose Collaboration →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentation & Artifacts -->
+    <section id="artifacts" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Manuscript, Methodology &amp; Verifiable Artifacts</h2>
+          <p>Every claim is linked to SHA-256-hashed JSON/CSV artifacts (31 verified entries in <code>SHA256_ARTIFACT_MANIFEST.json</code>) and preserved historical baselines.</p>
+        </div>
+        <div class="link-grid">
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md" target="_blank" rel="noopener">
+            <strong>Full Empirical Manuscript (Markdown)</strong>
+            <span>15-section study covering 35M–1.04B scaling, math proofs &amp; ablations</span>
+          </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/raw/main/manuscript/OpenModel_v1_Empirical_Study.docx" target="_blank" rel="noopener">
+            <strong>Publication-Formatted Word (.docx)</strong>
+            <span>160 paragraphs &amp; 20 formatted tables ready for peer review</span>
+          </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/EXECUTIVE_SUMMARY.md" target="_blank" rel="noopener">
+            <strong>Executive Research Summary</strong>
+            <span>Two-page overview of all verified quantitative results</span>
+          </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md" target="_blank" rel="noopener">
+            <strong>Limitations &amp; Open Questions (L1–L7)</strong>
+            <span>Explicit threat-model limits, dense interference &amp; audit tradeoffs</span>
+          </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">
+            <strong>Contributor &amp; Testing Guide</strong>
+            <span>Setup, CI checks, scientific preservation rules &amp; PR checklist</span>
+          </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/artifacts/v2_validation/SHA256_ARTIFACT_MANIFEST.json" target="_blank" rel="noopener">
+            <strong>SHA-256 Artifact Manifest</strong>
+            <span>Cryptographic integrity hashes for all 31 experiment deliverables</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <div>
+        <strong>OpenModel v1.0</strong> · Denzil James Greenwood (CognitiveInsight LLC) · Apache-2.0 License
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/DenzilGreenwood/OpenModel" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/DenzilGreenwood/OpenModel/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/DenzilGreenwood/OpenModel/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+        <a href="https://github.com/DenzilGreenwood/OpenModel/actions" target="_blank" rel="noopener">CI Status</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

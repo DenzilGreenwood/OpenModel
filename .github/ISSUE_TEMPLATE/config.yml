@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Project Hub & Live Empirical Results (GitHub Pages)
+    url: https://denzilgreenwood.github.io/OpenModel/
+    about: Interactive scaling charts, tamper matrix, and copy-paste reproduction commands
+  - name: Empirical Research Manuscript (OpenModel v1.0)
+    url: https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md
+    about: Complete 15-section empirical study across 35M to 1.04B parameters
+  - name: Security & Governance Threat Model
+    url: https://github.com/DenzilGreenwood/OpenModel/blob/main/SECURITY.md
+    about: Read threat-model boundaries before filing a governance bypass report

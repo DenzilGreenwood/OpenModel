@@ -1,0 +1,45 @@
+name: Governance / Isolation Bypass Report
+description: Report a potential bypass of OM-R001..OM-R005, attention KV quarantine, or frozen compartment drift
+title: "[Bypass]: "
+labels: ["security", "governance-audit"]
+body:
+  - type: markdown
+    attributes:
+      value: Help us stress-test OpenModel's isolation guarantees! Please review `SECURITY.md` for threat-model scope boundaries.
+  - type: dropdown
+    id: invariant
+    attributes:
+      label: Governance Invariant Affected
+      options:
+        - OM-R001 (Capability bitmask g / C_i / DENIED sentinel)
+        - OM-R002 (Warshall preorder Φ / information-flow dominance)
+        - OM-R003 (Static torch.export Aten graph audit)
+        - OM-R004 (BOS anchor / KV quarantine / live downgrade)
+        - OM-R005 (Optimizer freeze / Tier 1-3 Merkle or async auditor)
+        - Prohibited Jacobian / Transition Independence
+    validations:
+      required: true
+  - type: textarea
+    id: mechanism
+    attributes:
+      label: Bypass Mechanism Summary
+      description: Explain how restricted data or gradient updates crossed a compartment or ticket boundary.
+    validations:
+      required: true
+  - type: textarea
+    id: repro_script
+    attributes:
+      label: Minimal Deterministic Reproduction Script
+      render: python
+      placeholder: |
+        import torch
+        from openmodel.config import MODEL_PRESETS
+        ...
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Expected Invariant vs. Observed Output
+    validations:
+      required: true

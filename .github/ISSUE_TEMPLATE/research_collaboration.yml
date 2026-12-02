@@ -1,0 +1,29 @@
+name: Research Collaboration / Feature Proposal
+description: Propose a collaboration on Triton provenance kernels, sparse MoE routing, SMT/Lean verification, or large-scale pretraining
+title: "[Collab]: "
+labels: ["enhancement", "research"]
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Research Frontier
+      options:
+        - L1 — Sparse / Orthogonal Multi-Expert Composition
+        - L2 / L7 — Larger Unique-Token Streaming Corpora & Multi-GPU Pretraining
+        - L4 — Fused Triton / FlashAttention Provenance Kernels
+        - L5 — Formal SMT / Lean / Coq Verification of Exported Aten IR
+        - L6 — Confidential GPU Enclave (H100 CC) Integration
+        - Other Enhancement
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal & Experimental / Engineering Plan
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How Will Governance Invariants Be Verified?
+      description: Explain which existing tests or new counterfactual/Jacobian checks apply.

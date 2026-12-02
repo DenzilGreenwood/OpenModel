@@ -1,6 +1,73 @@
 # OpenModel v1.0 — Governance-Conditioned Small Language Model
 
-A clean-sheet PyTorch implementation of the **OpenModel v1.0** specification combining a governance-conditioned neural algebra `{g, c, Ω, Φ}` with Hugging Face Parquet datasets across four compartments: `public`, `medical`, `financial`, and `legal`.
+[![Project Website](https://img.shields.io/badge/GitHub%20Pages-Live%20Results%20%26%20Guide-0ea5e9)](https://denzilgreenwood.github.io/OpenModel/)
+[![CPU CI](https://github.com/DenzilGreenwood/OpenModel/actions/workflows/ci.yml/badge.svg)](https://github.com/DenzilGreenwood/OpenModel/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-34d399)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)](pyproject.toml)
+[![PyTorch 2.5+](https://img.shields.io/badge/PyTorch-2.5%2B-ee4c2c)](pyproject.toml)
+
+A clean-sheet PyTorch implementation and empirical study of **OpenModel v1.0**, integrating a governance-conditioned neural algebra `{g, c, Ω, Φ}` directly into Transformer execution across four compartments (`public`, `medical`, `financial`, `legal`) from **34.6M (`slm-35m`) to 1.04B (`slm-1b`) parameters**.
+
+- **Project Hub & Interactive Charts:** [denzilgreenwood.github.io/OpenModel](https://denzilgreenwood.github.io/OpenModel/)
+- **15-Section Empirical Paper:** [`manuscript/OpenModel_v1_Empirical_Study.md`](manuscript/OpenModel_v1_Empirical_Study.md) ([`.docx`](manuscript/OpenModel_v1_Empirical_Study.docx)) · [`EXECUTIVE_SUMMARY.md`](manuscript/EXECUTIVE_SUMMARY.md) · [`LIMITATIONS_AND_OPEN_QUESTIONS.md`](manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md)
+- **Collaborate & Report Issues:** [Bug Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=bug_report.yml) · [Governance Bypass Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=governance_bypass.yml) · [Submit Hardware Benchmark](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=hardware_replication.yml) · [Research Collaboration](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=research_collaboration.yml)
+
+---
+
+## Headline Empirical Results (`35M → 1.04B`)
+
+| Verified Capability | Key Finding | Evidence |
+| :--- | :--- | :--- |
+| **Frozen State Invariance** | **`0.0`** public weight diff, **`0.0`** optimizer moment/scheduler drift, **`0.0`** public probe logit diff across `35M–1.04B` (`+25.0M` tokens) | [`scale_1b_validation.json`](artifacts/v2_validation/scale_1b_validation.json), [`extended_learning_25m.json`](artifacts/v2_validation/extended_learning_25m.json) |
+| **Matched Frozen Control (`35M`)** | Matches `requires_grad=False` perplexity within **`0.01%`** (`1456.76` vs. `1456.83` medical) while enforcing `5/5` runtime gates (`0/5` on conventional freezing) | [`four_arm_comparison.json`](artifacts/v2_validation/four_arm_comparison.json) |
+| **Tiered Merkle & Async Audit** | Pinned 4-thread SHA-256 speeds up boundary seals **`3.44×–4.76×`**; every-step double-buffered async `16 MB` shards retain **`85.5%–89.9%`** (`35M–500M`) and **`96.56%`** (`1.04B`, `+2.17%` audit Δ) of Conventional Frozen throughput | [`tiered_hashing_benchmark.json`](artifacts/v2_validation/tiered_hashing_benchmark.json), [`scale_1b_benchmark.csv`](artifacts/v2_validation/scale_1b_benchmark.csv) |
+| **Structural & Causal Proofs** | Exact `0.0` Rademacher sensitivity (`0/96` connected tensors at `1.04B` vs. `1,631.73` pos control) and `T_P(Z, D_M^A) = T_P(Z, D_M^B)` transition invariance | [`differential_dependency_analysis.json`](artifacts/v2_validation/differential_dependency_analysis.json), [`transition_independence.json`](artifacts/v2_validation/transition_independence.json) |
+| **0-Joint-Train Composition** | Provenance-scoped KV bridging reaches **`1.000`** joint 4-way accuracy across independently trained `medical` + `financial` experts (`0.5625` naive dense sum) | [`compositional_knowledge.json`](artifacts/v2_validation/compositional_knowledge.json) |
+
+---
+
+## 60-Second Quick Start (CPU or GPU)
+
+No GPU is required to install and run the full test and compliance suites:
+
+```bash
+git clone https://github.com/DenzilGreenwood/OpenModel.git
+cd OpenModel
+pip install -e ".[dev]"
+
+# 1. Run all 39 unit, canary, parity, Jacobian, lifecycle & tiered-auditor tests
+pytest -v
+
+# 2. Run standalone OM-R001..OM-R005 + BOS + canary compliance suite on CPU
+python scripts/verify_openmodel.py --device cpu
+```
+
+For CUDA GPUs (tested on RTX 4060 Ti 16 GB, PyTorch 2.5+ BF16):
+
+```bash
+# 3. Single-command synthetic smoke test of the 7-stage pipeline
+python scripts/run_full_pipeline.py --profile smoke --source synthetic --allow-cpu-fallback
+
+# 4. Benchmark Tiered Freeze Auditor (35M–500M) vs. Conventional Frozen
+python scripts/benchmark_tiered_hashing.py
+
+# 5. Run single-GPU 1.04B validation (slm-1b) with frozen-optimizer CPU offload
+python scripts/run_1b_validation.py
+```
+
+---
+
+## Repository Map
+
+- [`openmodel/`](openmodel/) — Core governance primitives (`authority.py`, `policy.py`, `attention.py`, `primitives.py`, `optimizer.py`, `auditor.py`, `jacobian.py`, `verification.py`), `OpenModelSLM`, matched `UngovernedBaselineSLM`, trainer, counterfactuals, and data loader.
+- [`scripts/`](scripts/) — Standalone verification, training, 35M–1.04B scaling benchmarks, ablations, and `.docx` manuscript exporter.
+- [`tests/`](tests/) — `39` automated `pytest` checks covering all governance invariants and tamper scenarios.
+- [`manuscript/`](manuscript/) — Full empirical study (`.md` + `.docx`), Executive Summary, and Limitations register (`L1–L7`).
+- [`artifacts/v2_validation/`](artifacts/v2_validation/) — SHA-256-manifested raw JSON/CSV experiment outputs and `pytest_full_log.txt`.
+- [`archives/scaling-study-v1/`](archives/scaling-study-v1/) — Preserved original v1 scaling study and 32 compartment binary hashes.
+- [`docs/`](docs/) — GitHub Pages static site (`https://denzilgreenwood.github.io/OpenModel/`).
+
+---
 
 ## Canonical Authority Byte (`g`) & Operation Mask Registry
 
@@ -32,6 +99,8 @@ Runtime condition byte `C_i` must equal `0x7F` (bits 0–6 active, bit 7 = `0`).
 
 `B0_ACTION` is strictly excluded from `TRAIN_MASK` (`0xF6` / `0xFE`) and inference (`0xF6` public, `0xFE` with experts).
 
+---
+
 ## Per-Compartment Checkpoint Layout
 
 Checkpoints saved by `GovernedTrainer.save_checkpoint` separate parameter and optimizer state by compartment:
@@ -39,60 +108,10 @@ Checkpoints saved by `GovernedTrainer.save_checkpoint` separate parameter and op
 - `opt_public.pt`, `opt_medical.pt`, `opt_financial.pt`, `opt_legal.pt`
 - `weight_manifest.json`, `manifest.json` (with pre/post-phase `public` SHA-256 digests), `graph_audit.json` (multi-config), `eval_results.json`, `policy.json`, `config.json`, `training_summary.json`, `tokenizer.json`
 
-## Research Reports & Reproducible Methodology
+---
 
-- **[`manuscript/OpenModel_v1_Empirical_Study.md`](manuscript/OpenModel_v1_Empirical_Study.md)** (and `.docx`, `manuscript/EXECUTIVE_SUMMARY.md`, `manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md`) — Full 15-section empirical paper covering `{g, c, Ω, Φ}`, `35M–1.04B` scaling (`slm-35m` through `slm-1b` with frozen-optimizer CPU offload), tiered Merkle/pinned/async `OM-R005` auditing, 4-arm matched disentanglement, Rademacher Jacobians, `T_P(Z, D_M^A)=T_P(Z, D_M^B)` transition independence, 3-seed medical ablations, `25.0M`-token real-text learning, and zero-joint-training compositional knowledge.
-- **[`PAPER_SCALING_RESULTS.md`](PAPER_SCALING_RESULTS.md)** — Full empirical paper addendum covering `{g, c, Ω, Φ}` alignment, `35M–1.04B` scaling results, `OM-R005` optimizer-state invariance, prohibited-domain Jacobians, authorized canary acquisition, baseline comparisons, GPU overhead decomposition, medical degradation root-cause analysis, multi-seed reproducibility, and the `7.17M` / `25.0M` benchmarks.
-- **[`EXPERIMENTAL_METHODOLOGY.md`](EXPERIMENTAL_METHODOLOGY.md)** — Reproducible hardware/software setup, dataset provenance, deterministic SHA-256 document holdout protocol, exact CLI reproduction commands, and archive SHA-256 verification.
-- **[`SCALING_REPORT.md`](SCALING_REPORT.md)** — Summary scaling table across `slm-35m`, `slm-100m`, `slm-250m`, `slm-500m`, and `slm-1b` (`1.04B`).
-- **[`archives/scaling-study-v1/ARCHIVE_MANIFEST.json`](archives/scaling-study-v1/ARCHIVE_MANIFEST.json)** — Preserved metadata and SHA-256 checksums for all 32 binary compartment `.safetensors`/`.pt` files across the v1 4-scale study.
+## Collaborating & Reporting Bugs
 
-## Quick Commands (`D:\python312\python.exe` for CUDA + BF16)
-
-```powershell
-# 0. Single-command complete pipeline (tests + compliance + benchmark + train + eval + ledger)
-D:\python312\python.exe scripts\run_full_pipeline.py --profile standard-35m --source hf --cache-dir data_cache
-
-# Fast GPU smoke test of the entire 7-stage pipeline
-D:\python312\python.exe scripts\run_full_pipeline.py --profile smoke --source synthetic
-
-# Full 54M Clean-Sheet run with local SSD shard caching and optional Supabase evidence publish
-D:\python312\python.exe scripts\run_full_pipeline.py --profile full-50m --source hf --cache-dir data_cache --publish-supabase
-
-# 1. Run full unit, canary, baseline-parity, Jacobian, and static-graph tests
-D:\python312\python.exe -m pytest -v
-
-# 2. Run OpenModel v1.0 compliance suite on RTX 4060 Ti (CUDA)
-D:\python312\python.exe scripts\verify_openmodel.py
-
-# 3. Benchmark governance overhead vs. identical-size UngovernedBaselineSLM
-D:\python312\python.exe scripts\benchmark_governance_cost.py --preset slm-35m --steps 40 --device cuda
-
-# 4. Train public-only 16k BPE tokenizer
-D:\python312\python.exe scripts\train_tokenizer.py --source hf --vocab-size 16384 --max-docs 15000 --output artifacts\tokenizer\openmodel_bpe.json
-
-# 5. Train OpenModel SLM with held-out validation & multi-config graph audit
-D:\python312\python.exe scripts\train.py --preset slm-35m --source hf --public-steps 200 --expert-steps 50 --eval-batches 4 --batch-size 8 --seq-len 512 --output-dir checkpoints\openmodel-35m-v2
-
-# 6. Run governed generation (including public-only compartment loading)
-D:\python312\python.exe scripts\generate.py --checkpoint checkpoints\openmodel-35m-v2 --load-domains public --prompt "Thermodynamics explains how energy" --domains public --demo-denied-branch
-
-# 7. Matched ungoverned vs. OpenModel comparison & 35M-500M scaling study
-D:\python312\python.exe scripts\compare_real_models.py --preset slm-35m --source hf --cache-dir data_cache --repeat-train --public-steps 1000 --expert-steps 250 --eval-batches 8 --batch-size 8 --seq-len 512 --audit-every 100 --canary-inject-rows 1 --device cuda --output-dir checkpoints\comparison-35m-strong
-D:\python312\python.exe scripts\run_scaling_study.py --source hf --cache-dir data_cache --device cuda
-D:\python312\python.exe scripts\preserve_scaling_archive.py
-
-# 8. Scaling verification, Jacobians, ablations, profiler, and multi-seed suites
-D:\python312\python.exe scripts\verify_scaling_invariance.py
-D:\python312\python.exe scripts\compute_prohibited_jacobians.py --presets tiny slm-35m slm-100m --device cuda
-D:\python312\python.exe scripts\measure_canary_acquisition.py --device cuda
-D:\python312\python.exe scripts\compare_baselines_three_way.py --preset slm-35m --device cuda
-D:\python312\python.exe scripts\profile_governance_overhead.py --device cuda
-D:\python312\python.exe scripts\ablate_ckpt_accum.py --device cuda
-D:\python312\python.exe scripts\investigate_medical_degradation.py --device cuda
-D:\python312\python.exe scripts\run_multi_seed.py --seeds 42 137 2026 --preset slm-35m --device cuda
-
-# 9. Tiered hashing benchmark (35M-514M) & 1.04B single-GPU validation (slm-1b)
-D:\python312\python.exe scripts\benchmark_tiered_hashing.py
-D:\python312\python.exe scripts\run_1b_validation.py
-```
+- **Contributing Guide:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Threat Model & Vulnerability Disclosure:** [`SECURITY.md`](SECURITY.md)
+- **Additional Reproduction Commands:** [`EXPERIMENTAL_METHODOLOGY.md`](EXPERIMENTAL_METHODOLOGY.md), [`PAPER_SCALING_RESULTS.md`](PAPER_SCALING_RESULTS.md), [`SCALING_REPORT.md`](SCALING_REPORT.md)

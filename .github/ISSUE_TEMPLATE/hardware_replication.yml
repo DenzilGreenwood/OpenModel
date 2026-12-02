@@ -1,0 +1,39 @@
+name: Hardware Replication & Benchmark Submission
+description: Share throughput, VRAM, or 1.04B scaling measurements from your own GPU/CPU hardware
+title: "[Benchmark]: "
+labels: ["benchmark", "replication"]
+body:
+  - type: markdown
+    attributes:
+      value: External hardware replications help validate OpenModel's scaling economics beyond a single RTX 4060 Ti.
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware (GPU / VRAM / CPU / RAM)
+      placeholder: e.g., NVIDIA RTX 4090 24GB, AMD EPYC / 64GB RAM
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: OS, Python, PyTorch & CUDA Version
+      placeholder: e.g., Linux Ubuntu 24.04, Python 3.12, PyTorch 2.5.1+cu124
+    validations:
+      required: true
+  - type: checkboxes
+    id: scripts_run
+    attributes:
+      label: Which Verification Scripts Did You Run?
+      options:
+        - label: pytest -v
+        - label: scripts/verify_openmodel.py
+        - label: scripts/benchmark_tiered_hashing.py
+        - label: scripts/run_1b_validation.py
+        - label: scripts/compare_four_arms.py
+  - type: textarea
+    id: results
+    attributes:
+      label: Measured Throughput, VRAM & Isolation Checks (paste terminal summary or JSON snippet)
+      render: json
+    validations:
+      required: true

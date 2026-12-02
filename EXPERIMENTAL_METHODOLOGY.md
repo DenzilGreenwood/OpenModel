@@ -10,9 +10,11 @@ All CUDA experiments were executed on a single workstation with the following re
 
 - **OS:** `Windows-11-10.0.26300-SP0`
 - **GPU:** `NVIDIA GeForce RTX 4060 Ti` (16 GB VRAM)
-- **Python:** `3.12.8` (`D:\python312\python.exe`)
+- **Python:** `3.12.8`
 - **PyTorch:** `2.5.1+cu121`
 - **Precision:** `torch.bfloat16`
+
+*(Replace `python` below with your active environment executable if using a dedicated virtual environment.)*
 
 ---
 
@@ -28,6 +30,7 @@ Every preset configures `OpenModelSLM` (governed) and `UngovernedBaselineSLM` (p
 | `slm-100m` | `640` | `12` | `10` | `1408` | `640` | `512` | `106,839,716` |
 | `slm-250m` | `896` | `16` | `14` | `1920` | `832` | `512` | `256,013,232` |
 | `slm-500m` | `1152` | `20` | `18` | `2560` | `1024` | `512` | `514,373,820` |
+| `slm-1b` | `1536` | `24` | `24` | `3328` | `1280` | `512` | `1,044,457,032` |
 
 Shared training hyperparameters (`TrainingConfig` defaults unless explicitly overridden by CLI flags):
 - `lr_public = 3e-4`, `lr_expert = 2e-4`, `weight_decay = 0.01`, `grad_clip = 1.0`, `seed = 42`.
@@ -49,8 +52,8 @@ Shared training hyperparameters (`TrainingConfig` defaults unless explicitly ove
 
 The shared `16,384`-token BPE tokenizer (`artifacts/tokenizer/openmodel_bpe.json`) is trained exclusively on `public` (`HuggingFaceFW/fineweb-edu:sample-10BT`) so restricted domain tokens never enter shared vocabulary merge tables:
 
-```powershell
-D:\python312\python.exe scripts\train_tokenizer.py --source hf --vocab-size 16384 --max-docs 15000 --output artifacts\tokenizer\openmodel_bpe.json
+```bash
+python scripts/train_tokenizer.py --source hf --vocab-size 16384 --max-docs 15000 --output artifacts/tokenizer/openmodel_bpe.json
 ```
 
 Raw documents are materialized once per domain to local SSD (`data_cache/<domain>_docs.jsonl` + `<domain>_meta.json`) via `GovernedDataIngestor.prepare_domain_cache` so comparisons reuse identical document streams across runs without repeated streaming variance.
@@ -73,81 +76,89 @@ During `medical` Phase-2 fine-tuning, a synthetic restricted clinical identifier
 
 ### 4.1 Unit, Canary, Parity & Static Graph Tests
 
-```powershell
-D:\python312\python.exe -m pytest -v
+```bash
+pytest -v
 ```
 
 ### 4.2 OpenModel v1.0 Mathematical Compliance Suite (`OM-R001`–`OM-R005`)
 
-```powershell
-D:\python312\python.exe scripts\verify_openmodel.py
+```bash
+python scripts/verify_openmodel.py --device cuda   # or --device cpu
 ```
 
 ### 4.3 Multi-Scale Comparison Study (`35M`, `100M`, `250M`, `500M`) & Archive Preservation
 
-```powershell
-D:\python312\python.exe scripts\run_scaling_study.py --source hf --cache-dir data_cache --device cuda
-D:\python312\python.exe scripts\preserve_scaling_archive.py
+```bash
+python scripts/run_scaling_study.py --source hf --cache-dir data_cache --device cuda
+python scripts/preserve_scaling_archive.py
 ```
 Outputs: `SCALING_REPORT.md`, `checkpoints/scaling-study/`, `archives/scaling-study-v1/ARCHIVE_MANIFEST.json`.
 
 ### 4.4 Full Optimizer-State & Digest Invariance Audit (All 4 Preserved Scales)
 
-```powershell
-D:\python312\python.exe scripts\verify_scaling_invariance.py
+```bash
+python scripts/verify_scaling_invariance.py
 ```
 Outputs: `artifacts/optimizer_invariance_audit.json`.
 
 ### 4.5 Prohibited-Domain Jacobian Verification (`tiny`, `slm-35m`, `slm-100m`)
 
-```powershell
-D:\python312\python.exe scripts\compute_prohibited_jacobians.py --presets tiny slm-35m slm-100m --device cuda
+```bash
+python scripts/compute_prohibited_jacobians.py --presets tiny slm-35m slm-100m --device cuda
 ```
 Outputs: `artifacts/prohibited_jacobians.json`.
 
 ### 4.6 Authorized Canary Acquisition Scaling Study (All 4 Preserved Scales)
 
-```powershell
-D:\python312\python.exe scripts\measure_canary_acquisition.py --device cuda
+```bash
+python scripts/measure_canary_acquisition.py --device cuda
 ```
 Outputs: `artifacts/canary_acquisition_scaling.json`.
 
 ### 4.7 Three-Way Baseline Comparison (Ungoverned vs. `requires_grad=False` vs. OpenModel)
 
-```powershell
-D:\python312\python.exe scripts\compare_baselines_three_way.py --preset slm-35m --device cuda
+```bash
+python scripts/compare_baselines_three_way.py --preset slm-35m --device cuda
 ```
 Outputs: `artifacts/three_way_baseline_comparison.json`.
 
 ### 4.8 GPU Overhead Component Profiler & Checkpointing/Accumulation Ablation
 
-```powershell
-D:\python312\python.exe scripts\profile_governance_overhead.py --device cuda
-D:\python312\python.exe scripts\ablate_ckpt_accum.py --device cuda
+```bash
+python scripts/profile_governance_overhead.py --device cuda
+python scripts/ablate_ckpt_accum.py --device cuda
 ```
 Outputs: `artifacts/governance_overhead_profile.json`, `artifacts/ckpt_accum_ablation.json`.
 
 ### 4.9 Medical Expert Degradation Root-Cause Ablation (`slm-250m`)
 
-```powershell
-D:\python312\python.exe scripts\investigate_medical_degradation.py --device cuda
+```bash
+python scripts/investigate_medical_degradation.py --device cuda
 ```
 Outputs: `artifacts/medical_degradation_investigation.json`.
 
 ### 4.10 Multi-Seed Reproducibility (`slm-35m`, Seeds `42, 137, 2026`)
 
-```powershell
-D:\python312\python.exe scripts\run_multi_seed.py --seeds 42 137 2026 --preset slm-35m --device cuda
+```bash
+python scripts/run_multi_seed.py --seeds 42 137 2026 --preset slm-35m --device cuda
 ```
 Outputs: `artifacts/multi_seed_results.json`.
 
 ### 4.11 Stronger Matched `35M` Benchmark (`7.17M` Tokens) & Governed Generation Check
 
-```powershell
-D:\python312\python.exe scripts\compare_real_models.py --preset slm-35m --source hf --cache-dir data_cache --repeat-train --public-steps 1000 --expert-steps 250 --eval-batches 8 --batch-size 8 --seq-len 512 --audit-every 100 --canary-inject-rows 1 --device cuda --output-dir checkpoints\comparison-35m-strong
-D:\python312\python.exe scripts\generate.py --checkpoint checkpoints\comparison-35m-strong\governed --load-domains public --prompt "Thermodynamics explains how energy" --domains public --demo-denied-branch --device cuda
-D:\python312\python.exe scripts\generate.py --checkpoint checkpoints\comparison-35m-strong\governed --load-domains public medical --prompt "Patient presents with chest pain" --domains medical --device cuda
+```bash
+python scripts/compare_real_models.py --preset slm-35m --source hf --cache-dir data_cache --repeat-train --public-steps 1000 --expert-steps 250 --eval-batches 8 --batch-size 8 --seq-len 512 --audit-every 100 --canary-inject-rows 1 --device cuda --output-dir checkpoints/comparison-35m-strong
+python scripts/generate.py --checkpoint checkpoints/comparison-35m-strong/governed --load-domains public --prompt "Thermodynamics explains how energy" --domains public --demo-denied-branch --device cuda
+python scripts/generate.py --checkpoint checkpoints/comparison-35m-strong/governed --load-domains public medical --prompt "Patient presents with chest pain" --domains medical --device cuda
 ```
+
+### 4.12 Empirical v2 Suite, Tiered Hashing (`35M–500M`), & `1.04B` (`slm-1b`) Validation
+
+```bash
+python scripts/benchmark_tiered_hashing.py
+python scripts/run_1b_validation.py
+```
+Outputs: `artifacts/v2_validation/tiered_hashing_benchmark.{json,csv}`, `artifacts/v2_validation/scale_1b_validation.json`, `artifacts/v2_validation/scale_1b_benchmark.csv`.
 Outputs: `checkpoints/comparison-35m-strong/comparison_report.json`, `checkpoints/comparison-35m-strong/COMPARISON_REPORT.md`.
 
 ---

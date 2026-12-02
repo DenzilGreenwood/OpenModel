@@ -5,16 +5,53 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openmodel"
 version = "1.0.0"
-description = "OpenModel v1.0 Governance-Conditioned Small Language Model (SLM)"
+description = "OpenModel v1.0 Governance-Conditioned Small Language Model (SLM) with cryptographic capability masks, provenance-quarantined attention, and scalable tiered compartment isolation."
 readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "Denzil James Greenwood"},
+]
 requires-python = ">=3.11"
+keywords = [
+    "llm-governance",
+    "information-flow-control",
+    "compartmentalization",
+    "mixture-of-experts",
+    "pytorch",
+    "ai-safety",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
+]
 dependencies = [
     "torch>=2.5.0",
     "datasets>=3.0.0",
     "tokenizers>=0.20.0",
     "safetensors>=0.4.0",
+    "numpy>=1.26.0",
     "pytest>=8.0.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+docs = [
+    "python-docx>=1.1.0",
+]
+
+[project.urls]
+Homepage = "https://denzilgreenwood.github.io/OpenModel/"
+Repository = "https://github.com/DenzilGreenwood/OpenModel"
+Issues = "https://github.com/DenzilGreenwood/OpenModel/issues"
+Documentation = "https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/OpenModel_v1_Empirical_Study.md"
 
 [tool.setuptools.packages.find]
 include = ["openmodel*"]

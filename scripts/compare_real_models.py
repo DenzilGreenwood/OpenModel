@@ -262,7 +262,7 @@ def main() -> None:
         if not args.allow_cpu_fallback:
             print(
                 "ERROR: --device cuda requested, but CUDA is unavailable in "
-                f"{sys.executable} (torch={torch.__version__}). Run with D:\\python312\\python.exe.",
+                f"{sys.executable} (torch={torch.__version__}). Ensure a CUDA-enabled PyTorch build is active, or pass --allow-cpu-fallback.",
                 file=sys.stderr,
             )
             sys.exit(1)

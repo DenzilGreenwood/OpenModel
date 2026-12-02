@@ -1,0 +1,62 @@
+name: Bug Report
+description: Report a crash, incorrect behavior, OOM, or failed test/script in OpenModel
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for testing OpenModel! Please fill in your environment and reproduction steps below.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Script
+      options:
+        - openmodel/governance (gates, attention, auditor, jacobian, optimizer)
+        - openmodel/model (OpenModelSLM, baseline)
+        - openmodel/training or data
+        - scripts/benchmark_tiered_hashing.py or run_1b_validation.py
+        - scripts/verify_openmodel.py or pytest suite
+        - Documentation / GitHub Pages
+    validations:
+      required: true
+  - type: dropdown
+    id: preset
+    attributes:
+      label: Model Preset
+      options:
+        - tiny
+        - slm-35m
+        - slm-50m
+        - slm-100m
+        - slm-250m
+        - slm-500m
+        - slm-1b
+        - N/A
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, PyTorch + CUDA version, and GPU/VRAM (or CPU-only)
+      placeholder: |
+        - OS: Ubuntu 24.04 / Windows 11
+        - Python: 3.12.8
+        - PyTorch: 2.5.1+cu121
+        - GPU: RTX 4060 Ti 16GB (or CPU)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Exact Command & Steps to Reproduce
+      placeholder: |
+        pytest -v
+        python scripts/verify_openmodel.py --device cpu
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs. Observed Behavior (and Logs / Traceback)
+      render: shell
+    validations:
+      required: true

@@ -317,7 +317,7 @@ def main() -> None:
             print(
                 "ERROR: --device cuda requested, but CUDA is unavailable in this Python environment "
                 f"({sys.executable}, torch={torch.__version__}).\n"
-                "Run with D:\\python312\\python.exe for RTX 4060 Ti GPU+BF16, or pass --allow-cpu-fallback.",
+                "Ensure a CUDA-enabled PyTorch build is active, or pass --allow-cpu-fallback.",
                 file=sys.stderr,
             )
             sys.exit(1)
