@@ -2,7 +2,7 @@
   const RESULT_VIEWS = {
     scaling: `
       <h3>Every-Step Tiered Verification vs. Bare <code>Conventional_Frozen</code> (<code>audit_every=1</code>)</h3>
-      <p class="panel-note">Throughput retention of <code>OpenModel_Tier1_AsyncDoubleBuf16MB</code> increases from 85.66% at 35M to <strong>96.56%</strong> at 1.04B as fixed governance/audit dispatch amortizes over larger Transformer GEMMs.</p>
+      <p class="panel-note">Throughput retention of <code>OpenModel_Tier1_AsyncDoubleBuf16MB</code> increases from 85.66% at 35M to <strong>96.56%</strong> at 1.04B as fixed governance/audit dispatch amortizes over larger Transformer GEMMs. <strong>Bounded-coverage caveat:</strong> rolling audits sweep <code>M</code> shards across <code>M</code> steps (weights-only <code>M=73</code> / full weights+moments <code>M=217</code> at 500M; <code>M=149 / 444</code> at 1.04B) rather than continuous per-step cryptographic verification, while Tier 3 enforces 100% Merkle roots at boundaries.</p>
       <div class="bar-chart">
         <div class="bar-row"><span><code>slm-35m</code></span><div class="bar-track"><div class="bar-fill" style="width:85.66%"></div></div><strong>85.66%</strong></div>
         <div class="bar-row"><span><code>slm-100m</code></span><div class="bar-track"><div class="bar-fill" style="width:85.54%"></div></div><strong>85.54%</strong></div>
@@ -27,8 +27,8 @@
             <tr><td><code>slm-35m</code> (M=6)</td><td>49,932</td><td>92.72%</td><td>79.01% (+15.24 ms)</td><td><strong>85.66%</strong> (42,770 tok/s)</td><td>+7.19 ms (+8.12%)</td><td>6 / 600 steps</td></tr>
             <tr><td><code>slm-100m</code> (M=16)</td><td>14,548</td><td>87.62%</td><td>78.23% (+18.70 ms)</td><td><strong>85.54%</strong> (12,444 tok/s)</td><td>+3.33 ms (+2.06%)</td><td>16 / 1,600 steps</td></tr>
             <tr><td><code>slm-250m</code> (M=36)</td><td>6,721</td><td>88.24%</td><td>77.11% (+25.00 ms)</td><td><strong>86.39%</strong> (5,806 tok/s)</td><td>+3.62 ms (+2.09%)</td><td>36 / 3,600 steps</td></tr>
-            <tr><td><code>slm-500m</code> (M=73)</td><td>3,901</td><td>93.02%</td><td>82.43% (+36.46 ms)</td><td><strong>89.91%</strong> (3,508 tok/s)</td><td>+9.86 ms (+3.49%)</td><td>73 / 7,300 steps</td></tr>
-            <tr><td><code>slm-1b</code> (M=149)</td><td>2,210</td><td>98.66%</td><td>92.95% (+28.88 ms)</td><td><strong>96.56%</strong> (2,134 tok/s)</td><td><strong>+10.21 ms (+2.17%)</strong></td><td>149 / 14,900 steps</td></tr>
+            <tr><td><code>slm-500m</code> (M=73 w / 217 w+opt)</td><td>3,901</td><td>93.02%</td><td>82.43% (+36.46 ms)</td><td><strong>89.91%</strong> (3,508 tok/s)</td><td>+9.86 ms (+3.49% / +3.06% @217)</td><td>73 / 217 steps @1</td></tr>
+            <tr><td><code>slm-1b</code> (M=149 w / 444 w+opt)</td><td>2,210</td><td>98.66%</td><td>92.95% (+28.88 ms)</td><td><strong>96.56%</strong> (2,134 tok/s)</td><td><strong>+10.21 ms (+2.17%)</strong></td><td>149 / 444 steps @1</td></tr>
           </tbody>
         </table>
       </div>
@@ -73,7 +73,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>4-Arm Matched 35M</strong></td><td>Arm B (Frozen): 1456.83 med PPL, <strong>0 / 5</strong> gates</td><td>Arm D: <strong>1456.76</strong> med PPL, <strong>5 / 5</strong> gates, 0.0 pub drift</td><td><code>four_arm_comparison.json</code></td></tr>
+            <tr><td><strong>4-Arm + Referee Controls (35M)</strong></td><td>Arm B: <strong>1/8</strong>, Tiwari-IFC: <strong>2/8</strong>, Arm E2 App Wrapper: <strong>4/8</strong> checks (1456.83 med PPL)</td><td>OpenModel: <strong>8/8</strong> checks, <strong>1456.76</strong> med PPL, 0.0 pub drift</td><td><code>referee_baselines_comparison.json</code></td></tr>
             <tr><td><strong>25.0M Token Real Text</strong></td><td>Base: 223.09 → 1,278.15 pub PPL, 541.59 med PPL</td><td><strong>223.09</strong> pub PPL preserved, <strong>144.06</strong> med PPL, 0.0 diff</td><td><code>extended_learning_25m.json</code></td></tr>
             <tr><td><strong>Transition Noninterference</strong></td><td>Counterfactual A vs B worlds on medical</td><td><code>T_P(Z, D_M^A) = T_P(Z, D_M^B)</code> exact (0.0 diff all state)</td><td><code>transition_independence.json</code></td></tr>
             <tr><td><strong>1.04B Rademacher Audit</strong></td><td>Positive ctrl (med vs med): <code>est_frob = 1,631.73</code></td><td>Pub vs 141.6M med: <strong>0/96</strong> connected, <code>est_frob = 0.0</code></td><td><code>scale_1b_validation.json</code></td></tr>

@@ -10,7 +10,7 @@ A clean-sheet PyTorch implementation and empirical study of **OpenModel v1.0**, 
 
 - **Project Hub & Interactive Charts:** [denzilgreenwood.github.io/OpenModel](https://denzilgreenwood.github.io/OpenModel/)
 - **Mathematical Framework Preprint:** [`manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx`](manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx) *(integrating linear algebra, calculus, probability, Boolean authority, information lattices, graph theory & evidence)*
-- **15-Section Empirical Paper:** [`manuscript/OpenModel_v1_Empirical_Study.md`](manuscript/OpenModel_v1_Empirical_Study.md) ([`.docx`](manuscript/OpenModel_v1_Empirical_Study.docx)) · [`EXECUTIVE_SUMMARY.md`](manuscript/EXECUTIVE_SUMMARY.md) · [`LIMITATIONS_AND_OPEN_QUESTIONS.md`](manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md)
+- **15-Section Empirical Paper:** [`manuscript/OpenModel_v1_Empirical_Study.md`](manuscript/OpenModel_v1_Empirical_Study.md) ([`.docx`](manuscript/OpenModel_v1_Empirical_Study.docx)) · [`EXECUTIVE_SUMMARY.md`](manuscript/EXECUTIVE_SUMMARY.md) · [`GATE_TO_CLAUSE_MAPPING.md`](manuscript/GATE_TO_CLAUSE_MAPPING.md) · [`LIMITATIONS_AND_OPEN_QUESTIONS.md`](manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md)
 - **Collaborate & Report Issues:** [Bug Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=bug_report.yml) · [Governance Bypass Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=governance_bypass.yml) · [Submit Hardware Benchmark](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=hardware_replication.yml) · [Research Collaboration](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=research_collaboration.yml)
 
 ---
@@ -20,8 +20,8 @@ A clean-sheet PyTorch implementation and empirical study of **OpenModel v1.0**, 
 | Verified Capability | Key Finding | Evidence |
 | :--- | :--- | :--- |
 | **Frozen State Invariance** | **`0.0`** public weight diff, **`0.0`** optimizer moment/scheduler drift, **`0.0`** public probe logit diff across `35M–1.04B` (`+25.0M` tokens) | [`scale_1b_validation.json`](artifacts/v2_validation/scale_1b_validation.json), [`extended_learning_25m.json`](artifacts/v2_validation/extended_learning_25m.json) |
-| **Matched Frozen Control (`35M`)** | Matches `requires_grad=False` perplexity within **`0.01%`** (`1456.76` vs. `1456.83` medical) while enforcing `5/5` runtime gates (`0/5` on conventional freezing) | [`four_arm_comparison.json`](artifacts/v2_validation/four_arm_comparison.json) |
-| **Tiered Merkle & Async Audit** | Pinned 4-thread SHA-256 speeds up boundary seals **`3.44×–4.76×`**; every-step double-buffered async `16 MB` shards retain **`85.5%–89.9%`** (`35M–500M`) and **`96.56%`** (`1.04B`, `+2.17%` audit Δ) of Conventional Frozen throughput | [`tiered_hashing_benchmark.json`](artifacts/v2_validation/tiered_hashing_benchmark.json), [`scale_1b_benchmark.csv`](artifacts/v2_validation/scale_1b_benchmark.csv) |
+| **Matched Referee Controls (`35M`)** | Matches `Arm B` (`Conventional Frozen`, `1/8`), `Arm E2` (`Strict App Wrapper`, `4/8`), & `Tiwari et al. (2024)` (`Modular IFC`, `2/8`) PPL (`1456.76` vs. `1456.83` medical) while enforcing **`8/8`** structural/runtime/tamper checks | [`four_arm_comparison.json`](artifacts/v2_validation/four_arm_comparison.json), [`referee_baselines_comparison.json`](artifacts/v2_validation/referee_baselines_comparison.json) |
+| **Tiered Merkle & Async Audit** | Pinned 4-thread SHA-256 speeds up boundary seals **`3.44×–4.76×`**; bounded-window async `16 MB` shards (`M=73/217` at `500M`; `M=149/444` at `1.04B`) retain **`85.5%–89.9%`** (`35M–500M`, `+11.3%–17.1%` vs Frozen) and **`96.56%`** (`1.04B`, `+3.55%` vs Frozen, `+2.17%` audit Δ) | [`tiered_hashing_benchmark.json`](artifacts/v2_validation/tiered_hashing_benchmark.json), [`scale_1b_benchmark.csv`](artifacts/v2_validation/scale_1b_benchmark.csv) |
 | **Structural & Causal Proofs** | Exact `0.0` Rademacher sensitivity (`0/96` connected tensors at `1.04B` vs. `1,631.73` pos control) and `T_P(Z, D_M^A) = T_P(Z, D_M^B)` transition invariance | [`differential_dependency_analysis.json`](artifacts/v2_validation/differential_dependency_analysis.json), [`transition_independence.json`](artifacts/v2_validation/transition_independence.json) |
 | **0-Joint-Train Composition** | Provenance-scoped KV bridging reaches **`1.000`** joint 4-way accuracy across independently trained `medical` + `financial` experts (`0.5625` naive dense sum) | [`compositional_knowledge.json`](artifacts/v2_validation/compositional_knowledge.json) |
 
@@ -36,7 +36,7 @@ git clone https://github.com/DenzilGreenwood/OpenModel.git
 cd OpenModel
 pip install -e ".[dev]"
 
-# 1. Run all 39 unit, canary, parity, Jacobian, lifecycle & tiered-auditor tests
+# 1. Run all 41 unit, canary, parity, Jacobian, lifecycle, referee & tiered-auditor tests
 pytest -v
 
 # 2. Run standalone OM-R001..OM-R005 + BOS + canary compliance suite on CPU
@@ -62,7 +62,7 @@ python scripts/run_1b_validation.py
 
 - [`openmodel/`](openmodel/) — Core governance primitives (`authority.py`, `policy.py`, `attention.py`, `primitives.py`, `optimizer.py`, `auditor.py`, `jacobian.py`, `verification.py`), `OpenModelSLM`, matched `UngovernedBaselineSLM`, trainer, counterfactuals, and data loader.
 - [`scripts/`](scripts/) — Standalone verification, training, 35M–1.04B scaling benchmarks, ablations, and `.docx` manuscript exporter.
-- [`tests/`](tests/) — `39` automated `pytest` checks covering all governance invariants and tamper scenarios.
+- [`tests/`](tests/) — `41` automated `pytest` checks covering all governance invariants, referee baselines, and tamper scenarios.
 - [`manuscript/`](manuscript/) — Integrated Mathematical Framework Preprint (`.docx`), full empirical study (`.md` + `.docx`), Executive Summary, and Limitations register (`L1–L7`).
 - [`artifacts/v2_validation/`](artifacts/v2_validation/) — SHA-256-manifested raw JSON/CSV experiment outputs and `pytest_full_log.txt`.
 - [`archives/scaling-study-v1/`](archives/scaling-study-v1/) — Preserved original v1 scaling study and 32 compartment binary hashes.

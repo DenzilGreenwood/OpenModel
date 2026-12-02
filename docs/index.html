@@ -35,7 +35,7 @@
         <div class="pill-row">
           <span class="pill pill-accent">BUSL-1.1 Core · Apache-2.0 Verify · CC BY 4.0 Paper</span>
           <span class="pill">Verified 35M → 1.04B Parameters</span>
-          <span class="pill">39 / 39 Automated Tests Passing</span>
+          <span class="pill">41 / 41 Automated Tests Passing</span>
         </div>
         <h1>Governance-Conditioned Neural Learning:<br />Zero Compartment Drift from 35M to 1.04B</h1>
         <p class="hero-sub">
@@ -77,8 +77,8 @@
     <section id="overview" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Why OpenModel? Separating Governance from Naive Weight Freezing</h2>
-          <p>Ordinary <code>requires_grad=False</code> adapters freeze gradients during backprop, but offer <strong>0 / 5</strong> runtime governance guarantees. OpenModel matches Conventional Frozen perplexity within <code>0.01%</code> while enforcing hardware-portable software isolation.</p>
+          <h2>Why OpenModel? Beyond Freezing, App Wrappers &amp; Prior Modular IFC</h2>
+          <p>Ordinary <code>requires_grad=False</code> adapters (<strong>1/8</strong>), Tiwari et al. (2024) modular IFC (<strong>2/8</strong>), and strict application-layer RBAC + cache-flush wrappers (<strong>4/8</strong>) leave gaps inside the computation graph. OpenModel matches Conventional Frozen perplexity within <code>0.01%</code> while achieving <strong>8/8</strong> structural, runtime, and tamper checks (with bounded-window <code>M</code>-step rolling coverage between exact Merkle boundary seals).</p>
         </div>
         <div class="cards-3">
           <article class="card">
@@ -215,9 +215,13 @@
             <strong>Contributor &amp; Testing Guide</strong>
             <span>Setup, CI checks, scientific preservation rules &amp; PR checklist</span>
           </a>
+          <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/manuscript/GATE_TO_CLAUSE_MAPPING.md" target="_blank" rel="noopener">
+            <strong>Gate-to-Clause Regulatory Crosswalk</strong>
+            <span>G1–G7 &amp; OM-R003/005 ↔ ISO/IEC 42001, NIST AI RMF &amp; EU AI Act Art. 12</span>
+          </a>
           <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/artifacts/v2_validation/SHA256_ARTIFACT_MANIFEST.json" target="_blank" rel="noopener">
             <strong>SHA-256 Artifact Manifest</strong>
-            <span>Cryptographic integrity hashes for all 33 verified paper &amp; experiment deliverables</span>
+            <span>Cryptographic integrity hashes for all verified paper &amp; experiment deliverables</span>
           </a>
           <a class="doc-link" href="https://github.com/DenzilGreenwood/OpenModel/blob/main/LICENSING.md" target="_blank" rel="noopener">
             <strong>Multi-Tier Licensing &amp; Commercial Use</strong>

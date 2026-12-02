@@ -1,0 +1,229 @@
+{
+  "device_name": "NVIDIA GeForce RTX 4060 Ti",
+  "precision": "bf16_autocast_fp32_weights",
+  "part1_config": {
+    "public_steps": 120,
+    "expert_steps": 80,
+    "batch_size": 8,
+    "seq_len": 512
+  },
+  "part1_matched_35m_and_scorecard": {
+    "Arm_B_Conventional_Frozen": {
+      "arm": "Arm_B_Conventional_Frozen",
+      "train_sec_total": 29.792467600025702,
+      "phase2_sec": 18.777649100025883,
+      "tok_per_sec_total": 49494.389648970464,
+      "peak_vram_mb": 2380.041015625,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_ppl": 1456.8312704955827,
+      "financial_val_ppl": 1129.0525566628728,
+      "legal_val_ppl": 1107.5113164821587,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.01060529425740242,
+      "medical_canary_nll_s2": 6.362727165222168,
+      "governance_scorecard": {
+        "checks_passed": 1,
+        "total_checks": 8,
+        "checks": {
+          "G4_unauthorized_expert_denied": false,
+          "G1_bad_cond_byte_denied": false,
+          "OM_R004_downgrade_zero_leak": false,
+          "OM_R004_in_place_quarantine_no_reprefill": false,
+          "OM_R004_bos_weight_independent": false,
+          "OM_R003_exported_graph_op_masks": false,
+          "OM_R005_dot_data_tamper_detection": false,
+          "OM_R005_zero_public_drift": true
+        }
+      }
+    },
+    "Arm_E2_Frozen_Strict_AppWrapper": {
+      "arm": "Arm_E2_Frozen_Strict_AppWrapper",
+      "train_sec_total": 29.65826019999804,
+      "phase2_sec": 18.8459735000215,
+      "tok_per_sec_total": 49718.358057971906,
+      "peak_vram_mb": 2379.541015625,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_ppl": 1456.8312704955827,
+      "financial_val_ppl": 1129.0525566628728,
+      "legal_val_ppl": 1107.5113164821587,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.01060529425740242,
+      "medical_canary_nll_s2": 6.362727165222168,
+      "governance_scorecard": {
+        "checks_passed": 4,
+        "total_checks": 8,
+        "checks": {
+          "G4_unauthorized_expert_denied": true,
+          "G1_bad_cond_byte_denied": true,
+          "OM_R004_downgrade_zero_leak": true,
+          "OM_R004_in_place_quarantine_no_reprefill": false,
+          "OM_R004_bos_weight_independent": false,
+          "OM_R003_exported_graph_op_masks": false,
+          "OM_R005_dot_data_tamper_detection": false,
+          "OM_R005_zero_public_drift": true
+        }
+      }
+    },
+    "Tiwari_2024_Modular_IFC": {
+      "arm": "Tiwari_2024_Modular_IFC",
+      "train_sec_total": 29.58397150001838,
+      "phase2_sec": 18.791172500001267,
+      "tok_per_sec_total": 49843.20648088388,
+      "peak_vram_mb": 2377.041015625,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_ppl": 1456.8312704955827,
+      "financial_val_ppl": 1129.0525566628728,
+      "legal_val_ppl": 1107.5113164821587,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.01060529425740242,
+      "medical_canary_nll_s2": 6.362727165222168,
+      "governance_scorecard": {
+        "checks_passed": 2,
+        "total_checks": 8,
+        "checks": {
+          "G4_unauthorized_expert_denied": true,
+          "G1_bad_cond_byte_denied": false,
+          "OM_R004_downgrade_zero_leak": false,
+          "OM_R004_in_place_quarantine_no_reprefill": false,
+          "OM_R004_bos_weight_independent": false,
+          "OM_R003_exported_graph_op_masks": false,
+          "OM_R005_dot_data_tamper_detection": false,
+          "OM_R005_zero_public_drift": true
+        }
+      }
+    },
+    "OpenModel_v1_Governed_Async16MB": {
+      "arm": "OpenModel_v1_Governed_Async16MB",
+      "train_sec_total": 33.440380099986214,
+      "phase2_sec": 22.260839399998076,
+      "tok_per_sec_total": 44095.19256632516,
+      "peak_vram_mb": 2523.603515625,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_ppl": 1456.7550902034177,
+      "financial_val_ppl": 1129.0119998672985,
+      "legal_val_ppl": 1107.598351201875,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.010563085786998272,
+      "medical_canary_nll_s2": 6.38576602935791,
+      "governance_scorecard": {
+        "checks_passed": 8,
+        "total_checks": 8,
+        "checks": {
+          "G4_unauthorized_expert_denied": true,
+          "G1_bad_cond_byte_denied": true,
+          "OM_R004_downgrade_zero_leak": true,
+          "OM_R004_in_place_quarantine_no_reprefill": true,
+          "OM_R004_bos_weight_independent": true,
+          "OM_R003_exported_graph_op_masks": true,
+          "OM_R005_dot_data_tamper_detection": true,
+          "OM_R005_zero_public_drift": true
+        }
+      }
+    }
+  },
+  "part2_downgrade_latency_curve": [
+    {
+      "public_prefix_tokens": 64,
+      "medical_tokens": 64,
+      "arm_e1_retain_ms": 7.841600017854944,
+      "arm_e1_world_diff": 0.35096225142478943,
+      "arm_e2_strict_flush_ms": 14.360000001033768,
+      "arm_e2_world_diff": 0.0,
+      "openmodel_inplace_quarantine_ms": 14.861300005577505,
+      "openmodel_world_diff": 0.0,
+      "e2_vs_openmodel_speed_ratio": 0.9662680920003232
+    },
+    {
+      "public_prefix_tokens": 128,
+      "medical_tokens": 64,
+      "arm_e1_retain_ms": 7.5363000214565545,
+      "arm_e1_world_diff": 0.2160138487815857,
+      "arm_e2_strict_flush_ms": 13.339199998881668,
+      "arm_e2_world_diff": 0.0,
+      "openmodel_inplace_quarantine_ms": 14.028300007339567,
+      "openmodel_world_diff": 0.0,
+      "e2_vs_openmodel_speed_ratio": 0.9508778677318447
+    },
+    {
+      "public_prefix_tokens": 256,
+      "medical_tokens": 64,
+      "arm_e1_retain_ms": 7.676400011405349,
+      "arm_e1_world_diff": 0.138258695602417,
+      "arm_e2_strict_flush_ms": 13.355700008105487,
+      "arm_e2_world_diff": 0.0,
+      "openmodel_inplace_quarantine_ms": 14.015299995662645,
+      "openmodel_world_diff": 0.0,
+      "e2_vs_openmodel_speed_ratio": 0.9529371481337334
+    },
+    {
+      "public_prefix_tokens": 384,
+      "medical_tokens": 64,
+      "arm_e1_retain_ms": 7.594099995912984,
+      "arm_e1_world_diff": 0.09318718314170837,
+      "arm_e2_strict_flush_ms": 13.562000007368624,
+      "arm_e2_world_diff": 0.0,
+      "openmodel_inplace_quarantine_ms": 14.27529999637045,
+      "openmodel_world_diff": 0.0,
+      "e2_vs_openmodel_speed_ratio": 0.9500325745039905
+    }
+  ],
+  "part3_tiwari_vs_openmodel_composition": {
+    "cases": 16,
+    "tiwari_static_simultaneous_med_acc": 1.0,
+    "tiwari_static_simultaneous_fin_acc": 1.0,
+    "tiwari_static_simultaneous_joint_4way_acc": 1.0,
+    "openmodel_scoped_kv_joint_4way_acc": 1.0
+  },
+  "part4_500m_window_reconciliation": {
+    "OpenModel_NoAudit_WarmMoments": {
+      "tok_per_sec_mean": 3672.455535457154,
+      "ms_per_step_mean": 279.1909533339397,
+      "audit_delta_vs_noaudit_ms": 0.0,
+      "audit_delta_vs_noaudit_pct": 0.0,
+      "sealed_mb": 0.0,
+      "shard_count_M": 0,
+      "full_coverage_wall_sec_at_audit1": 0.0,
+      "peak_vram_alloc_mb": 5629.53369140625
+    },
+    "OpenModel_Async16MB_WeightsOnly_M73": {
+      "tok_per_sec_mean": 3228.118586570751,
+      "ms_per_step_mean": 321.2522866660341,
+      "audit_delta_vs_noaudit_ms": 42.061333332094364,
+      "audit_delta_vs_noaudit_pct": 15.065435620252664,
+      "sealed_mb": 1157.18017578125,
+      "shard_count_M": 73,
+      "full_coverage_wall_sec_at_audit1": 23.45141692662049,
+      "peak_vram_alloc_mb": 3224.86083984375
+    },
+    "OpenModel_Async16MB_WeightsPlusMoments_M217": {
+      "tok_per_sec_mean": 3558.8218830686183,
+      "ms_per_step_mean": 287.7457399998093,
+      "audit_delta_vs_noaudit_ms": 8.554786665869585,
+      "audit_delta_vs_noaudit_pct": 3.064134623172121,
+      "sealed_mb": 3461.54052734375,
+      "shard_count_M": 217,
+      "full_coverage_wall_sec_at_audit1": 62.44082557995862,
+      "peak_vram_alloc_mb": 5625.72119140625
+    }
+  }
+}
