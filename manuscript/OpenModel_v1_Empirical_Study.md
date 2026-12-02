@@ -481,4 +481,5 @@ Every experiment reported in this study is preserved independently of this manus
 | 3-Seed Medical Ablation | `artifacts/v2_validation/medical_ablation_multiseed.{json,csv}` | `slm-250m` (`42, 137, 2026`), row vs. single-span token fractions |
 | 25.0M Extended Learning | `artifacts/v2_validation/extended_learning_25m.{json,csv}` | `25,001,984`-token curves, `val`+`test` PPL, downstream cloze, ckpt |
 | Compositional Knowledge | `artifacts/v2_validation/compositional_knowledge.{json,csv}` | 6-regime 0-joint-training med+fin composition & interference |
+| Mathematical Framework Preprint | `manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx` | Foundational mathematical synthesis (authority algebra, lattices, calculus, graph theory & evidence) |
 | Manuscript (MD & Word) | `manuscript/OpenModel_v1_Empirical_Study.{md,docx}` | Full 15-section empirical paper + Executive Summary + Limitations |

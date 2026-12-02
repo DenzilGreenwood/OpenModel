@@ -9,6 +9,7 @@
 A clean-sheet PyTorch implementation and empirical study of **OpenModel v1.0**, integrating a governance-conditioned neural algebra `{g, c, Ω, Φ}` directly into Transformer execution across four compartments (`public`, `medical`, `financial`, `legal`) from **34.6M (`slm-35m`) to 1.04B (`slm-1b`) parameters**.
 
 - **Project Hub & Interactive Charts:** [denzilgreenwood.github.io/OpenModel](https://denzilgreenwood.github.io/OpenModel/)
+- **Mathematical Framework Preprint:** [`manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx`](manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx) *(integrating linear algebra, calculus, probability, Boolean authority, information lattices, graph theory & evidence)*
 - **15-Section Empirical Paper:** [`manuscript/OpenModel_v1_Empirical_Study.md`](manuscript/OpenModel_v1_Empirical_Study.md) ([`.docx`](manuscript/OpenModel_v1_Empirical_Study.docx)) · [`EXECUTIVE_SUMMARY.md`](manuscript/EXECUTIVE_SUMMARY.md) · [`LIMITATIONS_AND_OPEN_QUESTIONS.md`](manuscript/LIMITATIONS_AND_OPEN_QUESTIONS.md)
 - **Collaborate & Report Issues:** [Bug Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=bug_report.yml) · [Governance Bypass Report](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=governance_bypass.yml) · [Submit Hardware Benchmark](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=hardware_replication.yml) · [Research Collaboration](https://github.com/DenzilGreenwood/OpenModel/issues/new?template=research_collaboration.yml)
 
@@ -62,7 +63,7 @@ python scripts/run_1b_validation.py
 - [`openmodel/`](openmodel/) — Core governance primitives (`authority.py`, `policy.py`, `attention.py`, `primitives.py`, `optimizer.py`, `auditor.py`, `jacobian.py`, `verification.py`), `OpenModelSLM`, matched `UngovernedBaselineSLM`, trainer, counterfactuals, and data loader.
 - [`scripts/`](scripts/) — Standalone verification, training, 35M–1.04B scaling benchmarks, ablations, and `.docx` manuscript exporter.
 - [`tests/`](tests/) — `39` automated `pytest` checks covering all governance invariants and tamper scenarios.
-- [`manuscript/`](manuscript/) — Full empirical study (`.md` + `.docx`), Executive Summary, and Limitations register (`L1–L7`).
+- [`manuscript/`](manuscript/) — Integrated Mathematical Framework Preprint (`.docx`), full empirical study (`.md` + `.docx`), Executive Summary, and Limitations register (`L1–L7`).
 - [`artifacts/v2_validation/`](artifacts/v2_validation/) — SHA-256-manifested raw JSON/CSV experiment outputs and `pytest_full_log.txt`.
 - [`archives/scaling-study-v1/`](archives/scaling-study-v1/) — Preserved original v1 scaling study and 32 compartment binary hashes.
 - [`docs/`](docs/) — GitHub Pages static site (`https://denzilgreenwood.github.io/OpenModel/`).

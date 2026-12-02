@@ -119,12 +119,16 @@
     "bytes": 4154,
     "sha256": "a762802d6af03949020447a92231787f0064a760846812c1c7bc0f08d9f9e79f"
   },
+  "manuscript/OpenModel_Integrated_Mathematical_Framework_Preprint.docx": {
+    "bytes": 42097,
+    "sha256": "e59a60b4a0ab8da04df56a3884d89d96c9c571b5777bb7db2f3881ce1ed84be2"
+  },
   "manuscript/OpenModel_v1_Empirical_Study.docx": {
-    "bytes": 73797,
-    "sha256": "89bb299cf67243406ab4e8bf8ea385a7e2f0b782c593f3462bc0ffaf0aa2a9c1"
+    "bytes": 73921,
+    "sha256": "b1df610e2aa6105b7e4892dc5a61e371e93c6604fdaf2d9c4305685fcdd42f3b"
   },
   "manuscript/OpenModel_v1_Empirical_Study.md": {
-    "bytes": 60880,
-    "sha256": "2a2438ca8b3c2c4cfe71bd239b6d77a89e0c7a38364be5621279c829b1cbf124"
+    "bytes": 61092,
+    "sha256": "ac0a0fa6e3697e8b7b06378d696e2b6db3e5a7a4404b01aa367a1e2552a7b7a0"
   }
 }
