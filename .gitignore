@@ -1,0 +1,25 @@
+# Model checkpoints, restricted compartment weights, and optimizer states
+checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Local dataset caches and generated tokenizer files
+data_cache/
+artifacts/tokenizer/
+
+# Python / pytest / build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Environments & secrets
+.venv/
+venv/
+.env
+.env.*
