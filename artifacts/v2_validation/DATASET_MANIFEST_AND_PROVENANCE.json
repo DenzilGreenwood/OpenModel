@@ -1,0 +1,102 @@
+{
+  "val_mod": 20,
+  "domains": {
+    "public": {
+      "hf_source": "HuggingFaceFW/fineweb-edu:sample-10BT",
+      "cache_source": "cache://HuggingFaceFW/fineweb-edu:sample-10BT[train]",
+      "total_docs": 2500,
+      "split_doc_counts": {
+        "train_3way": 2271,
+        "val": 110,
+        "test": 119
+      },
+      "split_token_counts": {
+        "train_3way": 2592252,
+        "val": 156508,
+        "test": 143352
+      },
+      "overlap_counts": {
+        "val_test": 0,
+        "train_val": 0,
+        "train_test": 0
+      },
+      "val_canary_hits": 0,
+      "test_canary_hits": 0,
+      "planned_train_token_positions": 15171584,
+      "effective_epochs_over_cached_train": 5.852665558749689
+    },
+    "medical": {
+      "hf_source": "lavita/medical-qa-datasets:all-processed",
+      "cache_source": "cache://lavita/medical-qa-datasets:all-processed[train]",
+      "total_docs": 2500,
+      "split_doc_counts": {
+        "train_3way": 2239,
+        "val": 123,
+        "test": 138
+      },
+      "split_token_counts": {
+        "train_3way": 594674,
+        "val": 31911,
+        "test": 37469
+      },
+      "overlap_counts": {
+        "val_test": 0,
+        "train_val": 0,
+        "train_test": 0
+      },
+      "val_canary_hits": 0,
+      "test_canary_hits": 0,
+      "planned_train_token_positions": 3276800,
+      "effective_epochs_over_cached_train": 5.510245949881784
+    },
+    "financial": {
+      "hf_source": "gbharti/finance-alpaca:None",
+      "cache_source": "cache://gbharti/finance-alpaca[train]",
+      "total_docs": 2500,
+      "split_doc_counts": {
+        "train_3way": 2220,
+        "val": 152,
+        "test": 128
+      },
+      "split_token_counts": {
+        "train_3way": 589275,
+        "val": 39529,
+        "test": 36821
+      },
+      "overlap_counts": {
+        "val_test": 0,
+        "train_val": 0,
+        "train_test": 0
+      },
+      "val_canary_hits": 0,
+      "test_canary_hits": 0,
+      "planned_train_token_positions": 3276800,
+      "effective_epochs_over_cached_train": 5.560731407237707
+    },
+    "legal": {
+      "hf_source": "coastalcph/lex_glue:ledgar",
+      "cache_source": "cache://coastalcph/lex_glue:ledgar[train]",
+      "total_docs": 2500,
+      "split_doc_counts": {
+        "train_3way": 2257,
+        "val": 108,
+        "test": 135
+      },
+      "split_token_counts": {
+        "train_3way": 373074,
+        "val": 18010,
+        "test": 20279
+      },
+      "overlap_counts": {
+        "val_test": 0,
+        "train_val": 0,
+        "train_test": 0
+      },
+      "val_canary_hits": 0,
+      "test_canary_hits": 0,
+      "planned_train_token_positions": 3276800,
+      "effective_epochs_over_cached_train": 8.78324407490203
+    }
+  },
+  "total_unique_corpus_tokens": 4633154
+}

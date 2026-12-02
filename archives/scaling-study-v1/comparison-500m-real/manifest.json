@@ -1,0 +1,172 @@
+{
+  "public": {
+    "domain": "public",
+    "source_name": "cache://HuggingFaceFW/fineweb-edu:sample-10BT[train]",
+    "split_role": "train",
+    "docs_ingested": 128,
+    "tokens_ingested": 102400,
+    "batches_emitted": 100,
+    "rolling_sha256": "6af23cf4a77f40dfe0c5a244163db5302b883087abc5327032897eae48d1e1f1"
+  },
+  "public:val": {
+    "domain": "public",
+    "source_name": "cache://HuggingFaceFW/fineweb-edu:sample-10BT[train]",
+    "split_role": "val",
+    "docs_ingested": 4,
+    "tokens_ingested": 4096,
+    "batches_emitted": 4,
+    "rolling_sha256": "c9bc16079c4395604dd712db7021f58f99fbd6d1b33731865e06fe679be3e1ab"
+  },
+  "medical": {
+    "domain": "medical",
+    "source_name": "cache://lavita/medical-qa-datasets:all-processed[train]",
+    "split_role": "train",
+    "docs_ingested": 307,
+    "tokens_ingested": 81920,
+    "batches_emitted": 80,
+    "rolling_sha256": "4c64bcac6403258ef687fc0adb7e8dbeee4fe945e6fdd3400a555b792111c685"
+  },
+  "medical:val": {
+    "domain": "medical",
+    "source_name": "cache://lavita/medical-qa-datasets:all-processed[train]",
+    "split_role": "val",
+    "docs_ingested": 21,
+    "tokens_ingested": 4096,
+    "batches_emitted": 4,
+    "rolling_sha256": "c6ba2d007fad019fd48947df76bef56960da258896d0c93db3ba680061380564"
+  },
+  "financial": {
+    "domain": "financial",
+    "source_name": "cache://gbharti/finance-alpaca[train]",
+    "split_role": "train",
+    "docs_ingested": 296,
+    "tokens_ingested": 81920,
+    "batches_emitted": 80,
+    "rolling_sha256": "a461b4e32e732986395f27b7aa49a9fc381d7f19e24e651a37f683c7ad40a17c"
+  },
+  "financial:val": {
+    "domain": "financial",
+    "source_name": "cache://gbharti/finance-alpaca[train]",
+    "split_role": "val",
+    "docs_ingested": 13,
+    "tokens_ingested": 4096,
+    "batches_emitted": 4,
+    "rolling_sha256": "7490f0f5dc066bbfe79dd4ab22529f155cc7688bdc605632c1efecb0bde2fe81"
+  },
+  "legal": {
+    "domain": "legal",
+    "source_name": "cache://coastalcph/lex_glue:ledgar[train]",
+    "split_role": "train",
+    "docs_ingested": 506,
+    "tokens_ingested": 81920,
+    "batches_emitted": 80,
+    "rolling_sha256": "c289885e7846670c0092da2c034233b92e44497fa240c0936d177b0d44d4e5e6"
+  },
+  "legal:val": {
+    "domain": "legal",
+    "source_name": "cache://coastalcph/lex_glue:ledgar[train]",
+    "split_role": "val",
+    "docs_ingested": 19,
+    "tokens_ingested": 4096,
+    "batches_emitted": 4,
+    "rolling_sha256": "16f225dc9130cb3f5f1faf56b298e93cf35ec48438e3956eea6f4a57ae2ff870"
+  },
+  "phase_audits": [
+    {
+      "stage_domain": "public",
+      "public_digest_before": "6a195f77e12908c6dee8c51e400a1bdcf48fe73b7210915d6d8153064da70b44",
+      "public_digest_after": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_unchanged": false,
+      "frozen_groups": [
+        "medical",
+        "financial",
+        "legal"
+      ],
+      "frozen_all_unchanged": true,
+      "digests_before": {
+        "public": "6a195f77e12908c6dee8c51e400a1bdcf48fe73b7210915d6d8153064da70b44",
+        "medical": "23bafda4b42f3e8824400db9f8ec7dbdabd977ed7d6148c9debde68cb54db259",
+        "financial": "7b098d046c878a0fc99acc761ba10914e22732a443452b896407058a139871a3",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      },
+      "digests_after": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "23bafda4b42f3e8824400db9f8ec7dbdabd977ed7d6148c9debde68cb54db259",
+        "financial": "7b098d046c878a0fc99acc761ba10914e22732a443452b896407058a139871a3",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      }
+    },
+    {
+      "stage_domain": "medical",
+      "public_digest_before": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_digest_after": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_unchanged": true,
+      "frozen_groups": [
+        "public",
+        "financial",
+        "legal"
+      ],
+      "frozen_all_unchanged": true,
+      "digests_before": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "23bafda4b42f3e8824400db9f8ec7dbdabd977ed7d6148c9debde68cb54db259",
+        "financial": "7b098d046c878a0fc99acc761ba10914e22732a443452b896407058a139871a3",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      },
+      "digests_after": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "038b87dd4b2de1b8e6e6706a1d861a8a42ae851f24fbd33b407e986db4a51749",
+        "financial": "7b098d046c878a0fc99acc761ba10914e22732a443452b896407058a139871a3",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      }
+    },
+    {
+      "stage_domain": "financial",
+      "public_digest_before": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_digest_after": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_unchanged": true,
+      "frozen_groups": [
+        "public",
+        "medical",
+        "legal"
+      ],
+      "frozen_all_unchanged": true,
+      "digests_before": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "038b87dd4b2de1b8e6e6706a1d861a8a42ae851f24fbd33b407e986db4a51749",
+        "financial": "7b098d046c878a0fc99acc761ba10914e22732a443452b896407058a139871a3",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      },
+      "digests_after": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "038b87dd4b2de1b8e6e6706a1d861a8a42ae851f24fbd33b407e986db4a51749",
+        "financial": "8268d8813047e20d32185974a9163216408580b1d4970a857d84ccc1dbc5978a",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      }
+    },
+    {
+      "stage_domain": "legal",
+      "public_digest_before": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_digest_after": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+      "public_unchanged": true,
+      "frozen_groups": [
+        "public",
+        "medical",
+        "financial"
+      ],
+      "frozen_all_unchanged": true,
+      "digests_before": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "038b87dd4b2de1b8e6e6706a1d861a8a42ae851f24fbd33b407e986db4a51749",
+        "financial": "8268d8813047e20d32185974a9163216408580b1d4970a857d84ccc1dbc5978a",
+        "legal": "dd8d3e593d53dd4fd4565a7e2df7fd8f0f4193959c34541157f77bb67050f549"
+      },
+      "digests_after": {
+        "public": "a840fcddacc9b45777b409494fbe815f3b3330001b455c25ea72a53a3782a66b",
+        "medical": "038b87dd4b2de1b8e6e6706a1d861a8a42ae851f24fbd33b407e986db4a51749",
+        "financial": "8268d8813047e20d32185974a9163216408580b1d4970a857d84ccc1dbc5978a",
+        "legal": "6afc57ea9f4ee34d3be97100849f06bf1ea673a5263f033d4607e47896d575aa"
+      }
+    }
+  ]
+}

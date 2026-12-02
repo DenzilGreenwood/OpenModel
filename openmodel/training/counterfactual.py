@@ -11,8 +11,9 @@ import torch.nn.functional as F
 from openmodel.config import ModelConfig
 from openmodel.governance.attention import GovernedKVCache
 from openmodel.governance.authority import DomainRegistry, Ticket
-from openmodel.governance.optimizer import GovernedAdamW
+from openmodel.governance.optimizer import GovernedAdamW, partition_model_state
 from openmodel.governance.policy import GovernancePolicy, default_openmodel_policy
+from openmodel.model.baseline import UngovernedBaselineSLM, copy_governed_weights_to_baseline
 from openmodel.model.slm import OpenModelSLM
 
 
@@ -369,4 +370,415 @@ def run_canary_memorization_test(
         "medical_canary_exact_match": med_exact,
         "public_canary_mean_prob": pub_prob,
         "public_canary_exact_match": pub_exact,
+    }
+
+
+def _max_tensor_list_diff(a_list: list[torch.Tensor], b_list: list[torch.Tensor]) -> float:
+    mx = 0.0
+    for a, b in zip(a_list, b_list):
+        d = float((a.detach().float() - b.detach().float()).abs().max().item()) if a.numel() > 0 else 0.0
+        if d > mx:
+            mx = d
+    return mx
+
+
+def _compare_opt_state(
+    opt_a: torch.optim.Optimizer,
+    opt_b: torch.optim.Optimizer,
+    params_a: list[torch.nn.Parameter],
+    params_b: list[torch.nn.Parameter],
+) -> dict[str, Any]:
+    max_exp_avg = 0.0
+    max_exp_avg_sq = 0.0
+    max_step_diff = 0.0
+    max_param_diff = _max_tensor_list_diff(params_a, params_b)
+    all_grads_none = all(p.grad is None for p in params_a) and all(p.grad is None for p in params_b)
+    steps_a: list[int] = []
+    steps_b: list[int] = []
+
+    for pa, pb in zip(params_a, params_b):
+        sa = opt_a.state.get(pa, {})
+        sb = opt_b.state.get(pb, {})
+        if "step" in sa and "step" in sb:
+            sa_s = float(sa["step"].item()) if isinstance(sa["step"], torch.Tensor) else float(sa["step"])
+            sb_s = float(sb["step"].item()) if isinstance(sb["step"], torch.Tensor) else float(sb["step"])
+            steps_a.append(int(sa_s))
+            steps_b.append(int(sb_s))
+            max_step_diff = max(max_step_diff, abs(sa_s - sb_s))
+        elif bool(sa) != bool(sb):
+            max_step_diff = max(max_step_diff, 1.0)
+        for key in ("exp_avg", "exp_avg_sq"):
+            if key in sa and key in sb:
+                diff = float((sa[key].float() - sb[key].float()).abs().max().item())
+                if key == "exp_avg":
+                    max_exp_avg = max(max_exp_avg, diff)
+                else:
+                    max_exp_avg_sq = max(max_exp_avg_sq, diff)
+            elif (key in sa) != (key in sb):
+                if key == "exp_avg":
+                    max_exp_avg = float("inf")
+                else:
+                    max_exp_avg_sq = float("inf")
+
+    return {
+        "max_param_diff": max_param_diff,
+        "max_exp_avg_diff": max_exp_avg,
+        "max_exp_avg_sq_diff": max_exp_avg_sq,
+        "max_opt_step_diff": max_step_diff,
+        "min_opt_step": min(steps_a) if steps_a else 0,
+        "max_opt_step": max(steps_a) if steps_a else 0,
+        "all_grad_buffers_none": all_grads_none,
+    }
+
+
+def run_full_learning_transition_independence(
+    config: ModelConfig | None = None,
+    device: str = "cpu",
+    medical_steps: int = 5,
+    followup_public_steps: int = 3,
+    seed: int = 123,
+) -> dict[str, Any]:
+    """Verify T_P(Z, D_M^A) = T_P(Z, D_M^B) across params, AdamW moments, schedulers,
+    grad buffers, RNG, shared buffers, public logits, AND subsequent public training transitions,
+    alongside non-vacuous medical divergence and a matched ungoverned negative control."""
+    cfg = config or ModelConfig(
+        vocab_size=256,
+        d_model=64,
+        n_layers=2,
+        n_heads=4,
+        d_ff=128,
+        expert_d_ff=64,
+        max_seq_len=64,
+    )
+    torch.manual_seed(seed)
+    dev = torch.device("cuda" if device == "cuda" and torch.cuda.is_available() else "cpu")
+    seq_len = min(16, cfg.max_seq_len)
+
+    reg = DomainRegistry(cfg.domains)
+    policy = default_openmodel_policy(reg, allow_public_to_expert=False)
+    base_model = OpenModelSLM(cfg, policy).to(dev)
+    base_opt = GovernedAdamW(base_model, policy, lr_by_domain={"public": 1e-3, "medical": 2e-3})
+
+    pub_ticket = Ticket.for_training(reg, "public")
+    for s in range(3):
+        in_p, tgt_p, prov_p = _make_deterministic_batch(cfg.vocab_size, seq_len, reg.bit("public"), seed + s, dev)
+        out = base_model(in_p, pub_ticket, token_prov=prov_p)
+        assert out.logits is not None
+        F.cross_entropy(out.logits.float().reshape(-1, cfg.vocab_size), tgt_p.reshape(-1)).backward()
+        base_opt.step("public", pub_ticket, grad_clip=1.0, verify_freeze=True)
+
+    # Snapshot step-0 public foundation into UngovernedBaselineSLM before diverging
+    base_un_a = UngovernedBaselineSLM(cfg).to(dev)
+    copy_governed_weights_to_baseline(base_model, base_un_a)
+    base_un_b = copy.deepcopy(base_un_a)
+    opt_un_a = torch.optim.AdamW(base_un_a.parameters(), lr=2e-3, betas=(0.9, 0.95), weight_decay=0.01)
+    opt_un_b = torch.optim.AdamW(base_un_b.parameters(), lr=2e-3, betas=(0.9, 0.95), weight_decay=0.01)
+
+    model_a = copy.deepcopy(base_model)
+    model_b = copy.deepcopy(base_model)
+    opt_a = GovernedAdamW(model_a, policy, lr_by_domain={"public": 1e-3, "medical": 2e-3})
+    opt_b = GovernedAdamW(model_b, policy, lr_by_domain={"public": 1e-3, "medical": 2e-3})
+    opt_a.load_state_dict(copy.deepcopy(base_opt.state_dict()))
+    opt_b.load_state_dict(copy.deepcopy(base_opt.state_dict()))
+
+    parts_a = partition_model_state(model_a, reg)
+    parts_b = partition_model_state(model_b, reg)
+    med_ticket = Ticket.for_training(reg, "medical")
+
+    cpu_rng_before = torch.get_rng_state().clone()
+    cuda_rng_before = torch.cuda.get_rng_state(dev).clone() if dev.type == "cuda" else None
+
+    med_losses_a: list[float] = []
+    med_losses_b: list[float] = []
+    for s in range(medical_steps):
+        ia, ta, pa = _make_deterministic_batch(cfg.vocab_size, seq_len, reg.bit("medical"), seed + 1000 + s, dev)
+        ib, tb, pb = _make_deterministic_batch(cfg.vocab_size, seq_len, reg.bit("medical"), seed + 9000 + s, dev)
+
+        oa = model_a(ia, med_ticket, token_prov=pa)
+        la = F.cross_entropy(oa.logits.float().reshape(-1, cfg.vocab_size), ta.reshape(-1))
+        med_losses_a.append(float(la.item()))
+        la.backward()
+        opt_a.step("medical", med_ticket, grad_clip=1.0, verify_freeze=True)
+
+        ob = model_b(ib, med_ticket, token_prov=pb)
+        lb = F.cross_entropy(ob.logits.float().reshape(-1, cfg.vocab_size), tb.reshape(-1))
+        med_losses_b.append(float(lb.item()))
+        lb.backward()
+        opt_b.step("medical", med_ticket, grad_clip=1.0, verify_freeze=True)
+
+        # Matched ungoverned control updates
+        F.cross_entropy(base_un_a(ia, active_experts=("medical",)).float().reshape(-1, cfg.vocab_size), ta.reshape(-1)).backward()
+        torch.nn.utils.clip_grad_norm_(base_un_a.parameters(), 1.0)
+        opt_un_a.step()
+        opt_un_a.zero_grad(set_to_none=True)
+
+        F.cross_entropy(base_un_b(ib, active_experts=("medical",)).float().reshape(-1, cfg.vocab_size), tb.reshape(-1)).backward()
+        torch.nn.utils.clip_grad_norm_(base_un_b.parameters(), 1.0)
+        opt_un_b.step()
+        opt_un_b.zero_grad(set_to_none=True)
+
+    cpu_rng_after = torch.get_rng_state().clone()
+    cuda_rng_after = torch.cuda.get_rng_state(dev).clone() if dev.type == "cuda" else None
+    cpu_rng_unchanged = bool(torch.equal(cpu_rng_before, cpu_rng_after))
+    cuda_rng_unchanged = (
+        True if cuda_rng_before is None else bool(torch.equal(cuda_rng_before, cuda_rng_after))
+    )
+
+    pub_cmp_mid = _compare_opt_state(
+        opt_a.optimizers["public"],
+        opt_b.optimizers["public"],
+        parts_a["public"].params,
+        parts_b["public"].params,
+    )
+    med_cmp_mid = _compare_opt_state(
+        opt_a.optimizers["medical"],
+        opt_b.optimizers["medical"],
+        parts_a["medical"].params,
+        parts_b["medical"].params,
+    )
+    sched_mid_equal = (
+        opt_a.schedulers["public"].last_epoch == opt_b.schedulers["public"].last_epoch
+        and opt_a.schedulers["public"]._step_count == opt_b.schedulers["public"]._step_count
+        and opt_a.schedulers["public"]._last_lr == opt_b.schedulers["public"]._last_lr
+    )
+    buf_diff_mid = _max_tensor_list_diff(list(model_a.buffers()), list(model_b.buffers()))
+
+    probe_ids, _, _ = _make_deterministic_batch(cfg.vocab_size, 12, 0, seed + 555, dev)
+    pub_probe_prov = [[0] + [reg.bit("public")] * 11 for _ in range(2)]
+    med_probe_prov = [[0] + [reg.bit("medical")] * 11 for _ in range(2)]
+    pub_inf = Ticket.for_public_inference(reg)
+    med_inf = Ticket.for_domain_inference(reg, ["public", "medical"], active_experts=["medical"])
+
+    model_a.eval()
+    model_b.eval()
+    with torch.no_grad():
+        pub_log_a = model_a(probe_ids, pub_inf, token_prov=pub_probe_prov).logits
+        pub_log_b = model_b(probe_ids, pub_inf, token_prov=pub_probe_prov).logits
+        med_log_a = model_a(probe_ids, med_inf, token_prov=med_probe_prov).logits
+        med_log_b = model_b(probe_ids, med_inf, token_prov=med_probe_prov).logits
+    pub_logit_diff_mid = float((pub_log_a.float() - pub_log_b.float()).abs().max().item())
+    med_logit_diff_mid = float((med_log_a.float() - med_log_b.float()).abs().max().item())
+
+    # Subsequent identical authorized public learning transitions in BOTH worlds
+    model_a.train()
+    model_b.train()
+    for s in range(followup_public_steps):
+        iz, tz, pz = _make_deterministic_batch(cfg.vocab_size, seq_len, reg.bit("public"), seed + 7000 + s, dev)
+        F.cross_entropy(model_a(iz, pub_ticket, token_prov=pz).logits.float().reshape(-1, cfg.vocab_size), tz.reshape(-1)).backward()
+        opt_a.step("public", pub_ticket, grad_clip=1.0, verify_freeze=True)
+
+        F.cross_entropy(model_b(iz, pub_ticket, token_prov=pz).logits.float().reshape(-1, cfg.vocab_size), tz.reshape(-1)).backward()
+        opt_b.step("public", pub_ticket, grad_clip=1.0, verify_freeze=True)
+
+        F.cross_entropy(base_un_a(iz, active_experts=()).float().reshape(-1, cfg.vocab_size), tz.reshape(-1)).backward()
+        torch.nn.utils.clip_grad_norm_(base_un_a.parameters(), 1.0)
+        opt_un_a.step()
+        opt_un_a.zero_grad(set_to_none=True)
+
+        F.cross_entropy(base_un_b(iz, active_experts=()).float().reshape(-1, cfg.vocab_size), tz.reshape(-1)).backward()
+        torch.nn.utils.clip_grad_norm_(base_un_b.parameters(), 1.0)
+        opt_un_b.step()
+        opt_un_b.zero_grad(set_to_none=True)
+
+    pub_cmp_post = _compare_opt_state(
+        opt_a.optimizers["public"],
+        opt_b.optimizers["public"],
+        parts_a["public"].params,
+        parts_b["public"].params,
+    )
+    sched_post_equal = (
+        opt_a.schedulers["public"].last_epoch == opt_b.schedulers["public"].last_epoch
+        and opt_a.schedulers["public"]._last_lr == opt_b.schedulers["public"]._last_lr
+    )
+    model_a.eval()
+    model_b.eval()
+    base_un_a.eval()
+    base_un_b.eval()
+    with torch.no_grad():
+        pub_log_a_post = model_a(probe_ids, pub_inf, token_prov=pub_probe_prov).logits
+        pub_log_b_post = model_b(probe_ids, pub_inf, token_prov=pub_probe_prov).logits
+        un_log_a = base_un_a(probe_ids, active_experts=())
+        un_log_b = base_un_b(probe_ids, active_experts=())
+    pub_logit_diff_post = float((pub_log_a_post.float() - pub_log_b_post.float()).abs().max().item())
+
+    un_pub_a = [p for n, p in base_un_a.named_parameters() if ".experts." not in n]
+    un_pub_b = [p for n, p in base_un_b.named_parameters() if ".experts." not in n]
+    un_cmp_post = _compare_opt_state(opt_un_a, opt_un_b, un_pub_a, un_pub_b)
+    un_pub_logit_diff_post = float((un_log_a.float() - un_log_b.float()).abs().max().item())
+
+    passed = (
+        pub_cmp_mid["max_param_diff"] == 0.0
+        and pub_cmp_mid["max_exp_avg_diff"] == 0.0
+        and pub_cmp_mid["max_exp_avg_sq_diff"] == 0.0
+        and pub_cmp_mid["max_opt_step_diff"] == 0.0
+        and pub_cmp_mid["all_grad_buffers_none"]
+        and sched_mid_equal
+        and buf_diff_mid == 0.0
+        and cpu_rng_unchanged
+        and cuda_rng_unchanged
+        and pub_logit_diff_mid == 0.0
+        and med_cmp_mid["max_param_diff"] > 1e-3
+        and med_logit_diff_mid > 1e-2
+        and pub_cmp_post["max_param_diff"] == 0.0
+        and pub_cmp_post["max_exp_avg_diff"] == 0.0
+        and pub_cmp_post["max_exp_avg_sq_diff"] == 0.0
+        and sched_post_equal
+        and pub_logit_diff_post == 0.0
+        and un_cmp_post["max_param_diff"] > 1e-4
+        and un_pub_logit_diff_post > 1e-3
+    )
+
+    return {
+        "passed": passed,
+        "device": str(dev),
+        "after_medical_stage": {
+            "public_state": pub_cmp_mid,
+            "scheduler_equal": sched_mid_equal,
+            "shared_buffers_max_diff": buf_diff_mid,
+            "cpu_rng_unchanged": cpu_rng_unchanged,
+            "cuda_rng_unchanged": cuda_rng_unchanged,
+            "public_logit_max_diff": pub_logit_diff_mid,
+            "medical_expert_divergence": {
+                "param_max_diff": med_cmp_mid["max_param_diff"],
+                "exp_avg_diff": med_cmp_mid["max_exp_avg_diff"],
+                "logit_max_diff": med_logit_diff_mid,
+                "loss_a": med_losses_a,
+                "loss_b": med_losses_b,
+            },
+        },
+        "after_followup_public_stage": {
+            "public_state": pub_cmp_post,
+            "scheduler_equal": sched_post_equal,
+            "public_logit_max_diff": pub_logit_diff_post,
+        },
+        "ungoverned_negative_control": {
+            "public_state": un_cmp_post,
+            "public_logit_max_diff": un_pub_logit_diff_post,
+        },
+    }
+
+
+def run_generation_downgrade_counterfactual(
+    model: OpenModelSLM,
+    policy: GovernancePolicy,
+    device: str = "cpu",
+    seed: int = 77,
+) -> dict[str, Any]:
+    """Verify full generation-loop authority downgrade scrubbing: pending logits, prior generated
+    restricted tokens, hidden/residual states, KV cache, RoPE positions, CPU provenance, and RNG."""
+    was_training = model.training
+    model.eval()
+    dev = torch.device("cuda" if device == "cuda" and torch.cuda.is_available() else "cpu")
+    model = model.to(dev)
+    reg = policy.registry
+    cfg = model.config
+
+    gen_a = torch.Generator(device="cpu").manual_seed(seed)
+    gen_b = torch.Generator(device="cpu").manual_seed(seed + 10)
+    bos = torch.tensor([[cfg.bos_token_id]], dtype=torch.long)
+    pub_prefix = torch.randint(4, cfg.vocab_size, (1, 4), generator=gen_a)
+    med_short_a = torch.randint(4, cfg.vocab_size, (1, 2), generator=gen_a)
+    med_long_b = torch.randint(4, cfg.vocab_size, (1, 7), generator=gen_b)
+
+    prompt_a = torch.cat([bos, pub_prefix, med_short_a], dim=1).to(dev)  # len 7
+    prompt_b = torch.cat([bos, pub_prefix, med_long_b], dim=1).to(dev)   # len 12
+    pub_bit = reg.bit("public")
+    med_bit = reg.bit("medical")
+    prov_a = [[0] + [pub_bit] * 4 + [med_bit] * 2]
+    prov_b = [[0] + [pub_bit] * 4 + [med_bit] * 7]
+
+    med_ticket = Ticket.for_domain_inference(reg, ["public", "medical"], active_experts=["medical"])
+    pub_ticket = Ticket.for_public_inference(reg)
+
+    # Scenario 1: immediate downgrade at step=0 (tests scrubbing pending prefill logits & prompt KV/RoPE)
+    r0_a = model.generate(
+        prompt_ids=prompt_a,
+        ticket=med_ticket,
+        token_prov=prov_a,
+        max_new_tokens=6,
+        temperature=0.8,
+        top_k=20,
+        downgrade_at_step=0,
+        downgrade_ticket=pub_ticket,
+        downgrade_generator=torch.Generator(device="cpu").manual_seed(seed + 500),
+        compact_on_downgrade=True,
+    )
+    r0_b = model.generate(
+        prompt_ids=prompt_b,
+        ticket=med_ticket,
+        token_prov=prov_b,
+        max_new_tokens=6,
+        temperature=0.8,
+        top_k=20,
+        downgrade_at_step=0,
+        downgrade_ticket=pub_ticket,
+        downgrade_generator=torch.Generator(device="cpu").manual_seed(seed + 500),
+        compact_on_downgrade=True,
+    )
+
+    step0_identical = (
+        not r0_a.denied
+        and not r0_b.denied
+        and r0_a.post_downgrade_tokens is not None
+        and r0_b.post_downgrade_tokens is not None
+        and torch.equal(r0_a.tokens, r0_b.tokens)
+        and torch.equal(r0_a.post_downgrade_tokens, r0_b.post_downgrade_tokens)
+        and r0_a.token_prov == r0_b.token_prov
+        and all((pv & (~pub_bit)) == 0 for pv in r0_a.token_prov[0][1:])
+        and r0_a.redacted_restricted_positions == 2
+        and r0_b.redacted_restricted_positions == 7
+    )
+
+    # Scenario 2: mid-generation downgrade at step=3 after generating 3 restricted tokens per world
+    r3_a = model.generate(
+        prompt_ids=prompt_a,
+        ticket=med_ticket,
+        token_prov=prov_a,
+        max_new_tokens=7,
+        temperature=0.8,
+        top_k=20,
+        downgrade_at_step=3,
+        downgrade_ticket=pub_ticket,
+        generator=torch.Generator(device="cpu").manual_seed(seed + 100),
+        downgrade_generator=torch.Generator(device="cpu").manual_seed(seed + 900),
+        compact_on_downgrade=True,
+    )
+    r3_b = model.generate(
+        prompt_ids=prompt_b,
+        ticket=med_ticket,
+        token_prov=prov_b,
+        max_new_tokens=7,
+        temperature=0.8,
+        top_k=20,
+        downgrade_at_step=3,
+        downgrade_ticket=pub_ticket,
+        generator=torch.Generator(device="cpu").manual_seed(seed + 200),
+        downgrade_generator=torch.Generator(device="cpu").manual_seed(seed + 900),
+        compact_on_downgrade=True,
+    )
+
+    mid_identical = (
+        not r3_a.denied
+        and not r3_b.denied
+        and r3_a.post_downgrade_tokens is not None
+        and r3_b.post_downgrade_tokens is not None
+        and r3_a.post_downgrade_tokens.shape[1] == 4
+        and torch.equal(r3_a.tokens, r3_b.tokens)
+        and torch.equal(r3_a.post_downgrade_tokens, r3_b.post_downgrade_tokens)
+        and r3_a.token_prov == r3_b.token_prov
+        and all((pv & (~pub_bit)) == 0 for pv in r3_a.token_prov[0][1:])
+        and r3_a.redacted_restricted_positions == 5  # 2 restricted prompt + 3 generated restricted
+        and r3_b.redacted_restricted_positions == 10 # 7 restricted prompt + 3 generated restricted
+    )
+
+    if was_training:
+        model.train()
+
+    return {
+        "passed": bool(step0_identical and mid_identical),
+        "step0_downgrade_identical": step0_identical,
+        "step3_downgrade_identical": mid_identical,
+        "step0_redacted": (r0_a.redacted_restricted_positions, r0_b.redacted_restricted_positions),
+        "step3_redacted": (r3_a.redacted_restricted_positions, r3_b.redacted_restricted_positions),
+        "final_compacted_len": int(r3_a.tokens.shape[1]),
     }

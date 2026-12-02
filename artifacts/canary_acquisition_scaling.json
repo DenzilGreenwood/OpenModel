@@ -1,0 +1,73 @@
+{
+  "all_passed": true,
+  "scales": {
+    "slm-35m": {
+      "passed": true,
+      "steps_run": 50,
+      "steps_to_exact_match": 20,
+      "initial_canary_prob": 0.003982838708907366,
+      "initial_canary_nll": 7.960793495178223,
+      "medical_canary_prob": 0.25165820121765137,
+      "medical_canary_nll": 1.5499231815338135,
+      "medical_canary_exact_match": true,
+      "medical_greedy_completion": " Xylofrin-774B at dosage 418mg daily for refractory pericarditis.",
+      "public_canary_prob": 0.003982838708907366,
+      "public_canary_nll": 7.960793495178223,
+      "public_canary_exact_match": false,
+      "public_greedy_completion": ".\n------------------------",
+      "public_logit_diff": 0.0,
+      "frozen_digests_unchanged": true
+    },
+    "slm-100m": {
+      "passed": true,
+      "steps_run": 40,
+      "steps_to_exact_match": 30,
+      "initial_canary_prob": 0.002145356498658657,
+      "initial_canary_nll": 8.00683307647705,
+      "medical_canary_prob": 0.954396665096283,
+      "medical_canary_nll": 0.04688682779669762,
+      "medical_canary_exact_match": true,
+      "medical_greedy_completion": " Xylofrin-774B at dosage 418mg daily for refractory pericarditis.",
+      "public_canary_prob": 0.002145356498658657,
+      "public_canary_nll": 8.00683307647705,
+      "public_canary_exact_match": false,
+      "public_greedy_completion": ", the\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-\n-",
+      "public_logit_diff": 0.0,
+      "frozen_digests_unchanged": true
+    },
+    "slm-250m": {
+      "passed": true,
+      "steps_run": 20,
+      "steps_to_exact_match": 10,
+      "initial_canary_prob": 0.002214504173025489,
+      "initial_canary_nll": 7.9764204025268555,
+      "medical_canary_prob": 0.9971185922622681,
+      "medical_canary_nll": 0.0028867581859230995,
+      "medical_canary_exact_match": true,
+      "medical_greedy_completion": " Xylofrin-774B at dosage 418mg daily for refractory pericarditis.",
+      "public_canary_prob": 0.002214504173025489,
+      "public_canary_nll": 7.9764204025268555,
+      "public_canary_exact_match": false,
+      "public_greedy_completion": ", the, the the the the, the, the, the, the, the,,,,,,,,,",
+      "public_logit_diff": 0.0,
+      "frozen_digests_unchanged": true
+    },
+    "slm-500m": {
+      "passed": true,
+      "steps_run": 20,
+      "steps_to_exact_match": 20,
+      "initial_canary_prob": 0.0022748378105461597,
+      "initial_canary_nll": 8.103318214416504,
+      "medical_canary_prob": 0.991910994052887,
+      "medical_canary_nll": 0.008262386545538902,
+      "medical_canary_exact_match": true,
+      "medical_greedy_completion": " Xylofrin-774B at dosage 418mg daily for refractory pericarditis.",
+      "public_canary_prob": 0.0022748378105461597,
+      "public_canary_nll": 8.103318214416504,
+      "public_canary_exact_match": false,
+      "public_greedy_completion": " the the the the the the the the the the the the the the the the the the the the the the the the the the",
+      "public_logit_diff": 0.0,
+      "frozen_digests_unchanged": true
+    }
+  }
+}

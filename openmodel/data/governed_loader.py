@@ -150,16 +150,23 @@ class SyntheticCompartmentSource:
 
 
 def doc_belongs_to_split(doc: str, split_role: str, val_mod: int = 20) -> bool:
-    """Deterministic SHA-256 document-level holdout split (zero overlap between train and val)."""
+    """Deterministic SHA-256 document-level holdout split (zero overlap between train/train_3way, val, test)."""
     if split_role == "all":
         return True
     bucket = int.from_bytes(hashlib.sha256(doc.encode("utf-8")).digest()[:2], "big") % val_mod
     is_val = bucket == 0
+    is_test = bucket == 1
     if split_role == "val":
         return is_val
+    if split_role == "test":
+        return is_test
     if split_role == "train":
         return not is_val
-    raise ValueError(f"Unsupported split_role={split_role!r}; expected 'all', 'train', or 'val'")
+    if split_role == "train_3way":
+        return (not is_val) and (not is_test)
+    raise ValueError(
+        f"Unsupported split_role={split_role!r}; expected 'all', 'train', 'train_3way', 'val', or 'test'"
+    )
 
 
 class GovernedDataIngestor:
@@ -227,19 +234,24 @@ class GovernedDataIngestor:
         )
         return cache_file, source_name, count
 
-    def _iter_cached_docs(self, domain: str, max_docs: int | None = None) -> tuple[Iterator[str], str]:
+    def _iter_cached_docs(
+        self, domain: str, max_docs: int | None = None, repeat: bool = False
+    ) -> tuple[Iterator[str], str]:
         cache_file, source_name, _ = self.prepare_domain_cache(domain, max_docs=max_docs)
 
         def _gen() -> Iterator[str]:
             yielded = 0
-            with cache_file.open("r", encoding="utf-8") as f:
-                for line in f:
-                    if not line.strip():
-                        continue
-                    yield json.loads(line)["text"]
-                    yielded += 1
-                    if max_docs is not None and yielded >= max_docs:
-                        break
+            while True:
+                with cache_file.open("r", encoding="utf-8") as f:
+                    for line in f:
+                        if not line.strip():
+                            continue
+                        yield json.loads(line)["text"]
+                        yielded += 1
+                        if max_docs is not None and yielded >= max_docs:
+                            return
+                if not repeat:
+                    break
 
         return _gen(), f"cache://{source_name}"
 
@@ -251,14 +263,18 @@ class GovernedDataIngestor:
         max_docs: int | None = None,
         manifest: DatasetManifest | None = None,
         split_role: str = "all",
+        repeat_train: bool = False,
     ) -> Any:
         """Check Gate G_1 (0x06 + domain bit) before opening stream; return DENIED if unauthorized."""
         dom_bit = self.registry.bit(domain)
         if not ticket.is_authorized(OP_MASK_REGISTRY["data_ingest"], dom_bit):
             return DENIED
 
+        allow_repeat = bool(repeat_train and split_role in ("train", "train_3way"))
         if self.cache_dir is not None:
-            raw_iter, source_name = self._iter_cached_docs(domain, max_docs=max_docs)
+            raw_iter, source_name = self._iter_cached_docs(
+                domain, max_docs=max_docs, repeat=allow_repeat
+            )
         elif self.source_mode == "hf":
             spec = self.specs[domain]
             raw_iter, source_name = iter_hf_domain_texts(spec, max_docs=max_docs)

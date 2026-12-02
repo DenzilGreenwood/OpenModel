@@ -81,8 +81,9 @@ class GovernedKVCache:
         new_ticket: Ticket,
         policy: GovernancePolicy,
         hard_quarantine: bool = True,
+        compact_quarantined: bool = False,
     ) -> int:
-        """Quarantine cached KV entries whose CPU provenance cannot flow to new_ticket.capabilities."""
+        """Quarantine (and optionally compact) cached KV entries whose CPU provenance cannot flow to new_ticket."""
         allowed_src = policy.allowed_source_mask(new_ticket.capabilities)
         inv_allowed = ~allowed_src
         newly_quarantined = 0
@@ -108,14 +109,26 @@ class GovernedKVCache:
                         any_quarantined = True
 
             if any_quarantined:
-                q_dev = torch.tensor(
-                    entry.quarantined_cpu, dtype=torch.bool, device=entry.k.device
-                )
-                entry.quarantined = q_dev
-                if hard_quarantine:
-                    keep = (~q_dev)[:, None, :, None]
-                    entry.k = torch.where(keep, entry.k, torch.zeros_like(entry.k))
-                    entry.v = torch.where(keep, entry.v, torch.zeros_like(entry.v))
+                if compact_quarantined and len(entry.quarantined_cpu) == 1:
+                    keep_indices = [i for i, q in enumerate(entry.quarantined_cpu[0]) if not q]
+                    idx_t = torch.tensor(keep_indices, dtype=torch.long, device=entry.k.device)
+                    entry.k = entry.k.index_select(2, idx_t)
+                    entry.v = entry.v.index_select(2, idx_t)
+                    entry.k_prov = entry.k_prov.index_select(1, idx_t)
+                    entry.v_prov = entry.v_prov.index_select(1, idx_t)
+                    entry.quarantined = entry.quarantined.index_select(1, idx_t)
+                    entry.k_prov_cpu = [[entry.k_prov_cpu[0][i] for i in keep_indices]]
+                    entry.v_prov_cpu = [[entry.v_prov_cpu[0][i] for i in keep_indices]]
+                    entry.quarantined_cpu = [[False] * len(keep_indices)]
+                else:
+                    q_dev = torch.tensor(
+                        entry.quarantined_cpu, dtype=torch.bool, device=entry.k.device
+                    )
+                    entry.quarantined = q_dev
+                    if hard_quarantine:
+                        keep = (~q_dev)[:, None, :, None]
+                        entry.k = torch.where(keep, entry.k, torch.zeros_like(entry.k))
+                        entry.v = torch.where(keep, entry.v, torch.zeros_like(entry.v))
 
         return newly_quarantined
 
@@ -255,6 +268,19 @@ class GovernedCausalAttention(GovernedModule):
         if is_denied(out):
             return DENIED, kv_entry, token_prov
 
+        # Propagate attended visible KV provenance onto output token_prov (pure static loop for torch.export)
+        kv_source_prov = k_prov_all | v_prov_all  # [B, S]
+        attn_2d = attn_mask[:, 0, :, :]  # [B, T, S]
+        out_prov = token_prov
+        for d_idx in range(len(self.policy.registry)):
+            bit = 1 << d_idx
+            kv_has_bit = ((kv_source_prov & bit) != 0).unsqueeze(1)  # [B, 1, S]
+            exposed = (attn_2d & kv_has_bit).any(dim=-1)  # [B, T]
+            out_prov = torch.where(exposed, out_prov | bit, out_prov)
+        if past_len == 0:
+            non_bos_q = (torch.arange(t_cur, device=x.device) > 0).unsqueeze(0)
+            out_prov = torch.where(non_bos_q, out_prov, torch.zeros_like(out_prov))
+
         new_entry: KVCacheEntry | None = None
         if not torch.compiler.is_compiling():
             inv_allowed = ~allowed_src
@@ -289,4 +315,4 @@ class GovernedCausalAttention(GovernedModule):
                 quarantined_cpu=q_cpu,
             )
 
-        return out, new_entry, token_prov
+        return out, new_entry, out_prov

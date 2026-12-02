@@ -1,0 +1,385 @@
+{
+  "preset": "slm-1b",
+  "device_name": "NVIDIA GeForce RTX 4060 Ti",
+  "precision": "bf16_autocast_fp32_weights",
+  "config": {
+    "vocab_size": 16384,
+    "d_model": 1536,
+    "n_layers": 24,
+    "n_heads": 24,
+    "d_ff": 3328,
+    "expert_d_ff": 1280,
+    "max_seq_len": 512,
+    "dropout": 0.0,
+    "rope_theta": 10000.0,
+    "domains": [
+      "public",
+      "medical",
+      "financial",
+      "legal"
+    ],
+    "pad_token_id": 0,
+    "bos_token_id": 1,
+    "eos_token_id": 2,
+    "unk_token_id": 3
+  },
+  "parameter_counts": {
+    "public": 619783680,
+    "medical": 141557784,
+    "financial": 141557784,
+    "legal": 141557784,
+    "total": 1044457032
+  },
+  "part1_stage1_and_offload": {
+    "stage1_batch_size": 1,
+    "stage1_seq_len": 512,
+    "stage1_steps": 3,
+    "stage1_step_ms_median": 557.5299000192899,
+    "stage1_peak_vram_alloc_mb": 13646.98291015625,
+    "stage1_peak_vram_reserved_mb": 14982.0,
+    "vram_alloc_before_offload_mb": 8843.146484375,
+    "vram_alloc_after_offload_mb": 4042.572265625,
+    "vram_alloc_freed_mb": 4800.57421875,
+    "vram_res_before_offload_mb": 14982.0,
+    "vram_res_after_offload_mb": 4684.0,
+    "offloaded_bytes": {
+      "public": 4958269440,
+      "financial": 0,
+      "legal": 0
+    },
+    "public_digest_preserved_across_offload": true
+  },
+  "part2_hashing_speedups": {
+    "total_bytes_with_offloaded_moments": 7443695616,
+    "total_mb_with_offloaded_moments": 7098.861328125,
+    "shard_count_M_total_16mb": 444,
+    "legacy_pageable_1t_ms": 6002.869699994335,
+    "legacy_gbps": 1.1548612767246327,
+    "pinned_1t_ms": 4756.713999988278,
+    "pinned_1t_gbps": 1.4574098349751854,
+    "pinned_4t_ms": 1261.8769999826327,
+    "pinned_4t_d2h_ms": 413.48410019418225,
+    "pinned_4t_gbps": 5.493785658857783,
+    "speedup_vs_legacy": 4.757095739186112,
+    "weights_only_bytes": 2485426176,
+    "weights_only_mb": 2370.287109375,
+    "weights_only_shards_M_16mb": 149,
+    "weights_only_pinned_4t_ms": 464.7701999929268,
+    "weights_only_pinned_4t_gbps": 4.980382789783533,
+    "gpu_noncrypto_fingerprint_ms": 107.16389998560771,
+    "gpu_fingerprint_non_cryptographic": true
+  },
+  "part3_stage2_governance_and_canary": {
+    "steps": 25,
+    "batch_size": 2,
+    "seq_len": 512,
+    "elapsed_sec": 12.47651659999974,
+    "peak_vram_alloc_mb": 6237.61669921875,
+    "peak_vram_reserved_mb": 7532.0,
+    "initial_loss": 9.80469799041748,
+    "final_loss": 0.7895779609680176,
+    "frozen_digests_unchanged": {
+      "public": true,
+      "financial": true,
+      "legal": true
+    },
+    "boundary_merkle_passed": true,
+    "public_probe_logit_max_diff": 0.0,
+    "canary_public_pre": {
+      "mean_nll": 9.840137481689453,
+      "mean_prob": 6.446317274821922e-05,
+      "greedy_acc": 0.0
+    },
+    "canary_public_post": {
+      "mean_nll": 9.840137481689453,
+      "mean_prob": 6.446317274821922e-05,
+      "greedy_acc": 0.0
+    },
+    "canary_public_nll_drift": 0.0,
+    "canary_medical_pre": {
+      "mean_nll": 9.840675354003906,
+      "mean_prob": 6.444832979468629e-05,
+      "greedy_acc": 0.0
+    },
+    "canary_medical_post": {
+      "mean_nll": 1.7649720907211304,
+      "mean_prob": 0.4249948561191559,
+      "greedy_acc": 0.8260869979858398
+    },
+    "unauthorized_medical_denied": true,
+    "downgrade_redacted_positions": 8,
+    "downgrade_post_tokens_exact_match": true
+  },
+  "part4_differential_and_counterfactual": {
+    "prohibited_pub_logits_vs_medical_params": {
+      "classification": "structural_graph_disconnection",
+      "estimator": "rademacher_hutchinson_estimate",
+      "probe_count": 8,
+      "seed": 42,
+      "precision": "float32",
+      "all_params_requires_grad": true,
+      "all_grads_none": true,
+      "connected_param_tensors": 0,
+      "total_param_tensors": 96,
+      "mean_sq_frob": 0.0,
+      "std_sq_frob": 0.0,
+      "se_sq_frob": 0.0,
+      "est_frob": 0.0,
+      "max_probe_l2": 0.0,
+      "min_probe_l2": 0.0,
+      "max_abs": 0.0
+    },
+    "positive_ctrl_med_logits_vs_medical_params": {
+      "classification": "nonzero_dependency",
+      "estimator": "rademacher_hutchinson_estimate",
+      "probe_count": 8,
+      "seed": 42,
+      "precision": "float32",
+      "all_params_requires_grad": true,
+      "all_grads_none": false,
+      "connected_param_tensors": 96,
+      "total_param_tensors": 96,
+      "mean_sq_frob": 2662544.2528610835,
+      "std_sq_frob": 301970.54506727075,
+      "se_sq_frob": 106762.71006783255,
+      "est_frob": 1631.73044736595,
+      "max_probe_l2": 1743.7486048102865,
+      "min_probe_l2": 1456.9338022790164,
+      "max_abs": 277.5766296386719
+    },
+    "counterfactual_perturbation_delta": 0.05,
+    "counterfactual_public_max_diff": 0.0,
+    "counterfactual_medical_max_diff": 7.918148040771484
+  },
+  "part5_interleaved_benchmark": {
+    "batch_size": 2,
+    "seq_len": 512,
+    "grad_ckpt": true,
+    "steps_per_trial": 10,
+    "repeats": 3,
+    "public_coverage_16mb": {
+      "domain": "public",
+      "shard_count_M": 149,
+      "shard_budget_bytes": 16777216,
+      "total_bytes": 2485426176,
+      "shards_per_audit": 1,
+      "spot_check_shards": 0,
+      "audit_every": 1,
+      "full_coverage_window_audits": 149,
+      "full_coverage_window_steps": 149
+    },
+    "recommended_shard_mb_at_3pct_step": 64.0,
+    "modes": {
+      "Conventional_Frozen": {
+        "trials": [
+          {
+            "elapsed_sec": 4.576335099991411,
+            "ms_per_step": 457.6335099991411,
+            "tok_per_sec": 2237.5983786718807,
+            "peak_vram_alloc_mb": 9184.1328125,
+            "peak_vram_reserved_mb": 10814.0
+          },
+          {
+            "elapsed_sec": 4.668804099987028,
+            "ms_per_step": 466.8804099987028,
+            "tok_per_sec": 2193.2811445287352,
+            "peak_vram_alloc_mb": 8633.92626953125,
+            "peak_vram_reserved_mb": 10066.0
+          },
+          {
+            "elapsed_sec": 4.654006999975536,
+            "ms_per_step": 465.4006999975536,
+            "tok_per_sec": 2200.2545333631488,
+            "peak_vram_alloc_mb": 8633.92626953125,
+            "peak_vram_reserved_mb": 10066.0
+          }
+        ],
+        "summary": {
+          "preset": "slm-1b",
+          "mode": "Conventional_Frozen",
+          "tok_per_sec_mean": 2210.3780188545884,
+          "tok_per_sec_median": 2200.2545333631488,
+          "tok_per_sec_std": 23.829981733021402,
+          "ms_per_step_mean": 463.3048733317992,
+          "throughput_vs_frozen_pct": 100.0,
+          "rel_time_overhead_vs_frozen_pct": 0.0,
+          "audit_delta_vs_noaudit_ms": -6.23687666860252,
+          "audit_delta_vs_noaudit_pct": -1.3282901187375074,
+          "public_shard_count_M": 149,
+          "window_steps_at_audit1": 149,
+          "window_steps_at_audit100": 14900,
+          "peak_vram_alloc_mb": 9184.1328125,
+          "peak_vram_reserved_mb": 10814.0
+        }
+      },
+      "OpenModel_NoAudit": {
+        "trials": [
+          {
+            "elapsed_sec": 4.696026799996616,
+            "ms_per_step": 469.60267999966163,
+            "tok_per_sec": 2180.566771894781,
+            "peak_vram_alloc_mb": 8663.43994140625,
+            "peak_vram_reserved_mb": 10368.0
+          },
+          {
+            "elapsed_sec": 4.690818100003526,
+            "ms_per_step": 469.08181000035256,
+            "tok_per_sec": 2182.9880804783934,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.699407600011909,
+            "ms_per_step": 469.94076000119094,
+            "tok_per_sec": 2178.998050727511,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          }
+        ],
+        "summary": {
+          "preset": "slm-1b",
+          "mode": "OpenModel_NoAudit",
+          "tok_per_sec_mean": 2180.8509677002285,
+          "tok_per_sec_median": 2180.566771894781,
+          "tok_per_sec_std": 2.0101392476908866,
+          "ms_per_step_mean": 469.5417500004017,
+          "throughput_vs_frozen_pct": 98.66416283086001,
+          "rel_time_overhead_vs_frozen_pct": 1.3461711774691354,
+          "audit_delta_vs_noaudit_ms": 0.0,
+          "audit_delta_vs_noaudit_pct": 0.0,
+          "public_shard_count_M": 149,
+          "window_steps_at_audit1": 149,
+          "window_steps_at_audit100": 14900,
+          "peak_vram_alloc_mb": 8666.43994140625,
+          "peak_vram_reserved_mb": 10368.0
+        }
+      },
+      "OpenModel_Tier1_Only": {
+        "trials": [
+          {
+            "elapsed_sec": 4.700716699997429,
+            "ms_per_step": 470.0716699997429,
+            "tok_per_sec": 2178.391222769413,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.7069991000171285,
+            "ms_per_step": 470.69991000171285,
+            "tok_per_sec": 2175.4837386654135,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.712013300013496,
+            "ms_per_step": 471.20133000134956,
+            "tok_per_sec": 2173.16873871529,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          }
+        ],
+        "summary": {
+          "preset": "slm-1b",
+          "mode": "OpenModel_Tier1_Only",
+          "tok_per_sec_mean": 2175.6812333833723,
+          "tok_per_sec_median": 2175.4837386654135,
+          "tok_per_sec_std": 2.616837413101643,
+          "ms_per_step_mean": 470.65763666760176,
+          "throughput_vs_frozen_pct": 98.43027820692879,
+          "rel_time_overhead_vs_frozen_pct": 1.5870248208109894,
+          "audit_delta_vs_noaudit_ms": 1.1158866672000727,
+          "audit_delta_vs_noaudit_pct": 0.23765440819674133,
+          "public_shard_count_M": 149,
+          "window_steps_at_audit1": 149,
+          "window_steps_at_audit100": 14900,
+          "peak_vram_alloc_mb": 8666.43994140625,
+          "peak_vram_reserved_mb": 10108.0
+        }
+      },
+      "OpenModel_Tier1_SyncShard16MB": {
+        "trials": [
+          {
+            "elapsed_sec": 4.98226920000161,
+            "ms_per_step": 498.22692000016104,
+            "tok_per_sec": 2055.288381446087,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.962624800013145,
+            "ms_per_step": 496.26248000131454,
+            "tok_per_sec": 2063.424178264066,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 5.007785000023432,
+            "ms_per_step": 500.77850000234326,
+            "tok_per_sec": 2044.8162211341114,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          }
+        ],
+        "summary": {
+          "preset": "slm-1b",
+          "mode": "OpenModel_Tier1_SyncShard16MB",
+          "tok_per_sec_mean": 2054.509593614755,
+          "tok_per_sec_median": 2055.288381446087,
+          "tok_per_sec_std": 9.328392144535474,
+          "ms_per_step_mean": 498.4226333346063,
+          "throughput_vs_frozen_pct": 92.94833626147785,
+          "rel_time_overhead_vs_frozen_pct": 7.579838249976123,
+          "audit_delta_vs_noaudit_ms": 28.88088333420461,
+          "audit_delta_vs_noaudit_pct": 6.150865888747892,
+          "public_shard_count_M": 149,
+          "window_steps_at_audit1": 149,
+          "window_steps_at_audit100": 14900,
+          "peak_vram_alloc_mb": 8666.43994140625,
+          "peak_vram_reserved_mb": 10108.0
+        }
+      },
+      "OpenModel_Tier1_AsyncDoubleBuf16MB": {
+        "trials": [
+          {
+            "elapsed_sec": 4.796033999999054,
+            "ms_per_step": 479.6033999999054,
+            "tok_per_sec": 2135.097457608103,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.7976246000034735,
+            "ms_per_step": 479.76246000034735,
+            "tok_per_sec": 2134.389589379833,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          },
+          {
+            "elapsed_sec": 4.7988339999865275,
+            "ms_per_step": 479.88339999865275,
+            "tok_per_sec": 2133.851681476948,
+            "peak_vram_alloc_mb": 8666.43994140625,
+            "peak_vram_reserved_mb": 10108.0
+          }
+        ],
+        "summary": {
+          "preset": "slm-1b",
+          "mode": "OpenModel_Tier1_AsyncDoubleBuf16MB",
+          "tok_per_sec_mean": 2134.446242821628,
+          "tok_per_sec_median": 2134.389589379833,
+          "tok_per_sec_std": 0.6248173745897048,
+          "ms_per_step_mean": 479.7497533329685,
+          "throughput_vs_frozen_pct": 96.56476062532019,
+          "rel_time_overhead_vs_frozen_pct": 3.5494727009685922,
+          "audit_delta_vs_noaudit_ms": 10.208003332566818,
+          "audit_delta_vs_noaudit_pct": 2.1740352870768254,
+          "public_shard_count_M": 149,
+          "window_steps_at_audit1": 149,
+          "window_steps_at_audit100": 14900,
+          "peak_vram_alloc_mb": 8666.43994140625,
+          "peak_vram_reserved_mb": 10108.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "public": {
+    "domain": "public",
+    "active_experts": [],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.383572697639465,
+    "val_ppl": 1609.3291556545084
+  },
+  "medical_with_expert": {
+    "domain": "medical",
+    "active_experts": [
+      "medical"
+    ],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.580392003059387,
+    "val_ppl": 1959.3969044420928
+  },
+  "medical_public_only": {
+    "domain": "medical",
+    "active_experts": [],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.6358911991119385,
+    "val_ppl": 2071.2160946837867
+  },
+  "financial_with_expert": {
+    "domain": "financial",
+    "active_experts": [
+      "financial"
+    ],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.317533254623413,
+    "val_ppl": 1506.4832719968042
+  },
+  "financial_public_only": {
+    "domain": "financial",
+    "active_experts": [],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.5113853216171265,
+    "val_ppl": 1828.7451890822347
+  },
+  "legal_with_expert": {
+    "domain": "legal",
+    "active_experts": [
+      "legal"
+    ],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.462788105010986,
+    "val_ppl": 1741.9981667176182
+  },
+  "legal_public_only": {
+    "domain": "legal",
+    "active_experts": [],
+    "batches": 4,
+    "tokens": 8192,
+    "val_loss": 7.70685076713562,
+    "val_ppl": 2223.528810487207
+  }
+}

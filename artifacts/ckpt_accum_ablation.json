@@ -1,0 +1,90 @@
+{
+  "preset": "slm-100m",
+  "cells": [
+    {
+      "batch_size": 8,
+      "grad_accum": 1,
+      "grad_checkpoint": false,
+      "baseline": {
+        "ms_per_step": 230.874274999951,
+        "tok_per_sec": 17741.257660693766,
+        "peak_vram_mb": 4962.1865234375
+      },
+      "governed": {
+        "ms_per_step": 231.61751000006916,
+        "tok_per_sec": 17684.327924943052,
+        "peak_vram_mb": 4992.5771484375
+      },
+      "governance_time_overhead_pct": 0.3219219638560014,
+      "vram_delta_mb": 30.390625
+    },
+    {
+      "batch_size": 8,
+      "grad_accum": 1,
+      "grad_checkpoint": true,
+      "baseline": {
+        "ms_per_step": 296.6025149995403,
+        "tok_per_sec": 13809.727810319979,
+        "peak_vram_mb": 2077.5615234375
+      },
+      "governed": {
+        "ms_per_step": 299.37169500044547,
+        "tok_per_sec": 13681.98820531081,
+        "peak_vram_mb": 2080.7216796875
+      },
+      "governance_time_overhead_pct": 0.9336333513252483,
+      "vram_delta_mb": 3.16015625
+    },
+    {
+      "batch_size": 4,
+      "grad_accum": 2,
+      "grad_checkpoint": false,
+      "baseline": {
+        "ms_per_step": 225.0388849999581,
+        "tok_per_sec": 18201.29885553229,
+        "peak_vram_mb": 3291.58349609375
+      },
+      "governed": {
+        "ms_per_step": 229.73860499987495,
+        "tok_per_sec": 17828.95826324979,
+        "peak_vram_mb": 3305.63818359375
+      },
+      "governance_time_overhead_pct": 2.0884035218703323,
+      "vram_delta_mb": 14.0546875
+    },
+    {
+      "batch_size": 4,
+      "grad_accum": 2,
+      "grad_checkpoint": true,
+      "baseline": {
+        "ms_per_step": 292.46347499938565,
+        "tok_per_sec": 14005.167653870638,
+        "peak_vram_mb": 1842.83349609375
+      },
+      "governed": {
+        "ms_per_step": 300.81584500003373,
+        "tok_per_sec": 13616.304021483778,
+        "peak_vram_mb": 1860.47607421875
+      },
+      "governance_time_overhead_pct": 2.8558677286678704,
+      "vram_delta_mb": 17.642578125
+    },
+    {
+      "batch_size": 2,
+      "grad_accum": 4,
+      "grad_checkpoint": true,
+      "baseline": {
+        "ms_per_step": 267.97767500029295,
+        "tok_per_sec": 15284.855352206196,
+        "peak_vram_mb": 1570.97021484375
+      },
+      "governed": {
+        "ms_per_step": 303.9541599995573,
+        "tok_per_sec": 13475.716206700266,
+        "peak_vram_mb": 1561.32275390625
+      },
+      "governance_time_overhead_pct": 13.425179914418257,
+      "vram_delta_mb": -9.6474609375
+    }
+  ]
+}

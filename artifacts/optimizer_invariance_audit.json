@@ -1,0 +1,193 @@
+{
+  "all_passed": true,
+  "scales": {
+    "slm-35m": {
+      "passed": true,
+      "phase_audits_public_unchanged": true,
+      "cross_stage_frozen_all_unchanged": true,
+      "optimizer_states": {
+        "public": {
+          "expected_param_tensors": 74,
+          "observed_state_tensors": 74,
+          "expected_steps": 100,
+          "min_observed_step": 100,
+          "max_observed_step": 100,
+          "scheduler_last_epoch": 100,
+          "moments_present": true,
+          "passed": true
+        },
+        "medical": {
+          "expected_param_tensors": 32,
+          "observed_state_tensors": 32,
+          "expected_steps": 60,
+          "min_observed_step": 60,
+          "max_observed_step": 60,
+          "scheduler_last_epoch": 60,
+          "moments_present": true,
+          "passed": true
+        },
+        "financial": {
+          "expected_param_tensors": 32,
+          "observed_state_tensors": 32,
+          "expected_steps": 60,
+          "min_observed_step": 60,
+          "max_observed_step": 60,
+          "scheduler_last_epoch": 60,
+          "moments_present": true,
+          "passed": true
+        },
+        "legal": {
+          "expected_param_tensors": 32,
+          "observed_state_tensors": 32,
+          "expected_steps": 60,
+          "min_observed_step": 60,
+          "max_observed_step": 60,
+          "scheduler_last_epoch": 60,
+          "moments_present": true,
+          "passed": true
+        }
+      }
+    },
+    "slm-100m": {
+      "passed": true,
+      "phase_audits_public_unchanged": true,
+      "cross_stage_frozen_all_unchanged": true,
+      "optimizer_states": {
+        "public": {
+          "expected_param_tensors": 110,
+          "observed_state_tensors": 110,
+          "expected_steps": 60,
+          "min_observed_step": 60,
+          "max_observed_step": 60,
+          "scheduler_last_epoch": 60,
+          "moments_present": true,
+          "passed": true
+        },
+        "medical": {
+          "expected_param_tensors": 48,
+          "observed_state_tensors": 48,
+          "expected_steps": 40,
+          "min_observed_step": 40,
+          "max_observed_step": 40,
+          "scheduler_last_epoch": 40,
+          "moments_present": true,
+          "passed": true
+        },
+        "financial": {
+          "expected_param_tensors": 48,
+          "observed_state_tensors": 48,
+          "expected_steps": 40,
+          "min_observed_step": 40,
+          "max_observed_step": 40,
+          "scheduler_last_epoch": 40,
+          "moments_present": true,
+          "passed": true
+        },
+        "legal": {
+          "expected_param_tensors": 48,
+          "observed_state_tensors": 48,
+          "expected_steps": 40,
+          "min_observed_step": 40,
+          "max_observed_step": 40,
+          "scheduler_last_epoch": 40,
+          "moments_present": true,
+          "passed": true
+        }
+      }
+    },
+    "slm-250m": {
+      "passed": true,
+      "phase_audits_public_unchanged": true,
+      "cross_stage_frozen_all_unchanged": true,
+      "optimizer_states": {
+        "public": {
+          "expected_param_tensors": 146,
+          "observed_state_tensors": 146,
+          "expected_steps": 40,
+          "min_observed_step": 40,
+          "max_observed_step": 40,
+          "scheduler_last_epoch": 40,
+          "moments_present": true,
+          "passed": true
+        },
+        "medical": {
+          "expected_param_tensors": 64,
+          "observed_state_tensors": 64,
+          "expected_steps": 30,
+          "min_observed_step": 30,
+          "max_observed_step": 30,
+          "scheduler_last_epoch": 30,
+          "moments_present": true,
+          "passed": true
+        },
+        "financial": {
+          "expected_param_tensors": 64,
+          "observed_state_tensors": 64,
+          "expected_steps": 30,
+          "min_observed_step": 30,
+          "max_observed_step": 30,
+          "scheduler_last_epoch": 30,
+          "moments_present": true,
+          "passed": true
+        },
+        "legal": {
+          "expected_param_tensors": 64,
+          "observed_state_tensors": 64,
+          "expected_steps": 30,
+          "min_observed_step": 30,
+          "max_observed_step": 30,
+          "scheduler_last_epoch": 30,
+          "moments_present": true,
+          "passed": true
+        }
+      }
+    },
+    "slm-500m": {
+      "passed": true,
+      "phase_audits_public_unchanged": true,
+      "cross_stage_frozen_all_unchanged": true,
+      "optimizer_states": {
+        "public": {
+          "expected_param_tensors": 182,
+          "observed_state_tensors": 182,
+          "expected_steps": 25,
+          "min_observed_step": 25,
+          "max_observed_step": 25,
+          "scheduler_last_epoch": 25,
+          "moments_present": true,
+          "passed": true
+        },
+        "medical": {
+          "expected_param_tensors": 80,
+          "observed_state_tensors": 80,
+          "expected_steps": 20,
+          "min_observed_step": 20,
+          "max_observed_step": 20,
+          "scheduler_last_epoch": 20,
+          "moments_present": true,
+          "passed": true
+        },
+        "financial": {
+          "expected_param_tensors": 80,
+          "observed_state_tensors": 80,
+          "expected_steps": 20,
+          "min_observed_step": 20,
+          "max_observed_step": 20,
+          "scheduler_last_epoch": 20,
+          "moments_present": true,
+          "passed": true
+        },
+        "legal": {
+          "expected_param_tensors": 80,
+          "observed_state_tensors": 80,
+          "expected_steps": 20,
+          "min_observed_step": 20,
+          "max_observed_step": 20,
+          "scheduler_last_epoch": 20,
+          "moments_present": true,
+          "passed": true
+        }
+      }
+    }
+  }
+}

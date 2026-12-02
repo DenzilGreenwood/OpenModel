@@ -1,0 +1,6 @@
+regime,denied,joint_4way_accuracy,med_slot_accuracy,fin_slot_accuracy,mean_true_joint_logprob,eval_latency_ms
+1_public_only,False,0.3125,0.5,0.5625,-27.02822294831276,2749.603999996907
+2_medical_only,False,0.625,1.0,0.625,-16.57727563381195,3385.7171999989077
+3_financial_only,False,0.3125,0.3125,1.0,-13.11842804029584,3778.8162999931956
+4a_authorized_med_fin_simultaneous,False,0.5625,0.8125,0.6875,-14.932963240891695,3285.2471999940462
+4b_authorized_med_fin_scoped_kv,False,1.0,1.0,1.0,-4.71892985701561,4473.43529999489

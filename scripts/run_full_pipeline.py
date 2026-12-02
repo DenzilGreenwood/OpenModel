@@ -36,6 +36,7 @@ from openmodel.evidence.ledger import (
     sha256_file,
     verify_ledger_chain,
 )
+from openmodel.evidence.report import render_pipeline_markdown
 from openmodel.governance.authority import DomainRegistry, Ticket
 from openmodel.governance.optimizer import GovernedAdamW, partition_model_state
 from openmodel.governance.policy import GovernancePolicy, default_openmodel_policy
@@ -287,6 +288,7 @@ def main() -> None:
     parser.add_argument("--seq-len", type=int, default=None)
     parser.add_argument("--audit-every", type=int, default=None)
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
+    parser.add_argument("--grad-checkpoint", action="store_true")
     parser.add_argument("--allow-cpu-fallback", action="store_true")
     parser.add_argument("--skip-pytest", action="store_true")
     parser.add_argument("--tokenizer-path", type=str, default=None)
@@ -380,6 +382,7 @@ def main() -> None:
     print(f"[Stage 4/7] Training OpenModelSLM ({preset_name}, source={args.source})...")
     torch.manual_seed(42)
     model = OpenModelSLM(model_cfg, policy)
+    model.enable_gradient_checkpointing(args.grad_checkpoint)
     train_cfg = TrainingConfig(
         device=dev_str,
         dtype="bfloat16" if dev_str == "cuda" else "float32",
@@ -481,6 +484,7 @@ def main() -> None:
     )
     committed = append_to_local_ledger(bundle, ledger_path=args.ledger_path)
     (ckpt_dir / "evidence_bundle.json").write_text(json.dumps(committed, indent=2), encoding="utf-8")
+    (ckpt_dir / "REPORT.md").write_text(render_pipeline_markdown(committed), encoding="utf-8")
 
     ok, n_entries, err = verify_ledger_chain(args.ledger_path)
     if not ok:

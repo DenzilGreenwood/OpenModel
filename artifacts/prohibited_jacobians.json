@@ -1,0 +1,152 @@
+{
+  "all_passed": true,
+  "scales": {
+    "tiny": {
+      "passed": true,
+      "device": "cuda",
+      "governed": {
+        "output_to_prohibited_weights": {
+          "medical": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "financial": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "legal": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          }
+        },
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_quarantined_medical_input": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_public_input": {
+          "frobenius_norm": 266.50639063632224
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        }
+      },
+      "baseline": {
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 1.2678740241263593,
+          "max_abs": 0.12851595878601074
+        },
+        "unquarantined_query_to_medical_input": {
+          "frobenius_norm": 249.84255980016695,
+          "max_abs": 32.43583679199219
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 0.7683006907756078,
+          "max_abs": 0.0010100007057189941
+        }
+      }
+    },
+    "slm-35m": {
+      "passed": true,
+      "device": "cuda",
+      "governed": {
+        "output_to_prohibited_weights": {
+          "medical": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "financial": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "legal": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          }
+        },
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_quarantined_medical_input": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_public_input": {
+          "frobenius_norm": 2137.8442412860672
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        }
+      },
+      "baseline": {
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 150.49519678325245,
+          "max_abs": 5.588104248046875
+        },
+        "unquarantined_query_to_medical_input": {
+          "frobenius_norm": 1344.2946570599765,
+          "max_abs": 136.2240753173828
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 4.520358598407342,
+          "max_abs": 0.0010100007057189941
+        }
+      }
+    },
+    "slm-100m": {
+      "passed": true,
+      "device": "cuda",
+      "governed": {
+        "output_to_prohibited_weights": {
+          "medical": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "financial": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          },
+          "legal": {
+            "frobenius_norm": 0.0,
+            "max_abs": 0.0
+          }
+        },
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_quarantined_medical_input": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        },
+        "downgraded_query_to_public_input": {
+          "frobenius_norm": 2775.5138263031586
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 0.0,
+          "max_abs": 0.0
+        }
+      },
+      "baseline": {
+        "bos_kv_to_medical_weights": {
+          "frobenius_norm": 621.3368919950183,
+          "max_abs": 14.802525520324707
+        },
+        "unquarantined_query_to_medical_input": {
+          "frobenius_norm": 1461.8405350789806,
+          "max_abs": 114.4012680053711
+        },
+        "public_weight_update_after_medical_step": {
+          "frobenius_norm": 7.9087080449185825,
+          "max_abs": 0.0010100007057189941
+        }
+      }
+    }
+  }
+}

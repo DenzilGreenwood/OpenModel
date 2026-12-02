@@ -45,6 +45,7 @@ def main() -> None:
     parser.add_argument("--log-every", type=int, default=10)
     parser.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument("--allow-public-to-expert", action="store_true")
+    parser.add_argument("--grad-checkpoint", action="store_true")
     parser.add_argument("--tokenizer-path", type=str, default="artifacts/tokenizer/openmodel_bpe.json")
     parser.add_argument("--output-dir", type=str, default="checkpoints/openmodel-35m-v2")
     parser.add_argument("--resume", type=str, default=None)
@@ -83,6 +84,8 @@ def main() -> None:
         model_cfg = replace(model_cfg, vocab_size=tokenizer.vocab_size)
         if not args.resume:
             model = OpenModelSLM(model_cfg, policy)
+
+    model.enable_gradient_checkpointing(args.grad_checkpoint)
 
     seq_len = min(args.seq_len, model_cfg.max_seq_len)
     train_cfg = TrainingConfig(

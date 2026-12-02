@@ -1,0 +1,192 @@
+{
+  "scales": {
+    "slm-35m": {
+      "source_checkpoint_dir": "checkpoints/comparison-35m-real",
+      "archived_metadata_files": [
+        "comparison_report.json",
+        "COMPARISON_REPORT.md",
+        "manifest.json",
+        "eval_results.json",
+        "graph_audit.json",
+        "policy.json",
+        "config.json",
+        "weight_manifest.json"
+      ],
+      "binary_artifacts": {
+        "opt_financial.pt": {
+          "size_bytes": 37776654,
+          "sha256": "b2689133b2b7a25c6d5b9da972553f3ec01b207fcaef48fcbcf6a39e2c8ee0f2"
+        },
+        "opt_legal.pt": {
+          "size_bytes": 37776254,
+          "sha256": "74cce191e093757873144e1d91eca6500c6cc1e5fd4f4e77e21a3fdb92ce4968"
+        },
+        "opt_medical.pt": {
+          "size_bytes": 37776454,
+          "sha256": "e0fbb295491ffabb91f6d9c306bfed9c1ae2798a057d623d1cc328bb68810643"
+        },
+        "opt_public.pt": {
+          "size_bytes": 163693148,
+          "sha256": "f2e4d612d403c9395689f2c83771f81387b49a73bf4bd5ef42090789196ec718"
+        },
+        "weights_financial.safetensors": {
+          "size_bytes": 18878424,
+          "sha256": "769346c18b3908fe0e4743b3faf44fe951b1ec677539f3d31c63407b330afcf9"
+        },
+        "weights_legal.safetensors": {
+          "size_bytes": 18878296,
+          "sha256": "79f435580e6d9f3fab6a8e4f0d14b5072dc751fb5a1f8e9115827b5f42b0a37a"
+        },
+        "weights_medical.safetensors": {
+          "size_bytes": 18878360,
+          "sha256": "8ebbb4c747c546c7ba2c79d0a03ebb15bcb09ed88868d80a64f6a2336f23df64"
+        },
+        "weights_public.safetensors": {
+          "size_bytes": 81822600,
+          "sha256": "211db4d8277412a270ca8ac48f31eab95d7716d20fc23bbe7b58cbd2964f6a52"
+        }
+      }
+    },
+    "slm-100m": {
+      "source_checkpoint_dir": "checkpoints/comparison-100m-real",
+      "archived_metadata_files": [
+        "comparison_report.json",
+        "COMPARISON_REPORT.md",
+        "manifest.json",
+        "eval_results.json",
+        "graph_audit.json",
+        "policy.json",
+        "config.json",
+        "weight_manifest.json"
+      ],
+      "binary_artifacts": {
+        "opt_financial.pt": {
+          "size_bytes": 118006282,
+          "sha256": "3e1d0d2bb9de4079c5595e151b9efffc42fc59eee93b00764b3fb12af7c3c03c"
+        },
+        "opt_legal.pt": {
+          "size_bytes": 118005690,
+          "sha256": "a69b369179c94ccd843caa51b358b562e135fec0aa15dd1e24d15736ce01ebff"
+        },
+        "opt_medical.pt": {
+          "size_bytes": 118005986,
+          "sha256": "cc8d3443499f236c3884dfc44b425d5402bfce14d132bf0a56fbe2fa0c67dd4c"
+        },
+        "opt_public.pt": {
+          "size_bytes": 500916424,
+          "sha256": "17fe1c6691c1382eff4ca4521995bdfa14727f143342aaae2ffdd729dab4a98f"
+        },
+        "weights_financial.safetensors": {
+          "size_bytes": 58988528,
+          "sha256": "b42e8cd35a5805b126b06fb17e2a32723df06ea94dcc4f975d39a59d0d2b0608"
+        },
+        "weights_legal.safetensors": {
+          "size_bytes": 58988336,
+          "sha256": "13432cf210e18acb0747f9a7db0b251509a286b944b00ab0f663002cce6f2130"
+        },
+        "weights_medical.safetensors": {
+          "size_bytes": 58988432,
+          "sha256": "1a99464efd3e22a6a6fd7968d82de8dd6fb0bb9b3d7d6df8d2a0ea4f6d795f7a"
+        },
+        "weights_public.safetensors": {
+          "size_bytes": 250422928,
+          "sha256": "b3c621305072e4f8602d9b819721bd5b8b214b8ac07f3950f07fa426f1391ae3"
+        }
+      }
+    },
+    "slm-250m": {
+      "source_checkpoint_dir": "checkpoints/comparison-250m-real",
+      "archived_metadata_files": [
+        "comparison_report.json",
+        "COMPARISON_REPORT.md",
+        "manifest.json",
+        "eval_results.json",
+        "graph_audit.json",
+        "policy.json",
+        "config.json",
+        "weight_manifest.json"
+      ],
+      "binary_artifacts": {
+        "opt_financial.pt": {
+          "size_bytes": 286316362,
+          "sha256": "5a22f4f2c73ea77a755252d8a7abd04c013ed31d65c86ff409e714b99c471d0a"
+        },
+        "opt_legal.pt": {
+          "size_bytes": 286315578,
+          "sha256": "33452d4a7d8cc4d02fbc5571e394a69c2fef49738a6c21b6b5606d4272551092"
+        },
+        "opt_medical.pt": {
+          "size_bytes": 286315970,
+          "sha256": "67e48d33a18c3457104d889076074e444dc19ebcacb315bbc00a3bca14003ab3"
+        },
+        "opt_public.pt": {
+          "size_bytes": 1189445492,
+          "sha256": "f8d8618fde87738aeb5c2aacd379ef79a799df4aa2c933339da3ca8428acfcbb"
+        },
+        "weights_financial.safetensors": {
+          "size_bytes": 143138864,
+          "sha256": "039bbfd5145687807be02797596a4c2087bacd87a4e0979506f871ff5b5185ed"
+        },
+        "weights_legal.safetensors": {
+          "size_bytes": 143138608,
+          "sha256": "01f63ec4443185bb3ba44b3d4546f1c5b7db8e2be562c0367227041de64b3ded"
+        },
+        "weights_medical.safetensors": {
+          "size_bytes": 143138736,
+          "sha256": "ec8172fdacb1cf7901f101c499cddf1db5e2c5525e422a2f9810ad929e53d47d"
+        },
+        "weights_public.safetensors": {
+          "size_bytes": 594676144,
+          "sha256": "94abead0a950e0ca194f07a3de9e9c5accc263122f7423131f0d830e473a1cdb"
+        }
+      }
+    },
+    "slm-500m": {
+      "source_checkpoint_dir": "checkpoints/comparison-500m-real",
+      "archived_metadata_files": [
+        "comparison_report.json",
+        "COMPARISON_REPORT.md",
+        "manifest.json",
+        "eval_results.json",
+        "graph_audit.json",
+        "policy.json",
+        "config.json",
+        "weight_manifest.json"
+      ],
+      "binary_artifacts": {
+        "opt_financial.pt": {
+          "size_bytes": 566299786,
+          "sha256": "396b34a6873d209d898ab6d2dcdfc0ec8bde41645bf7b0df90403852a5889a8e"
+        },
+        "opt_legal.pt": {
+          "size_bytes": 566298810,
+          "sha256": "2c3f1ed00871022abb6055134503099afa17ff4a10b0f8a4b6b45a092c453233"
+        },
+        "opt_medical.pt": {
+          "size_bytes": 566299298,
+          "sha256": "0849ffaa4bdb4fc36c239431c2161a969075ed773a99bed72bd6dc4418ee9abd"
+        },
+        "opt_public.pt": {
+          "size_bytes": 2416451104,
+          "sha256": "35f987916d5371ee32017f763581f2b484e5fc878bc3ccd212c92faea087702f"
+        },
+        "weights_financial.safetensors": {
+          "size_bytes": 283126008,
+          "sha256": "78f8f43a32e9df22ce82abaecd2dd3066c435530802aa443d9cf5e19d178d24b"
+        },
+        "weights_legal.safetensors": {
+          "size_bytes": 283125688,
+          "sha256": "05e925e347bce1bcbe5b4df36cd5aa5375212f90cec376562119f53d77ec3341"
+        },
+        "weights_medical.safetensors": {
+          "size_bytes": 283125848,
+          "sha256": "9fb552ee808ffd6b5137ca33d6ab5721941692ef781903dfd364f7de53e8f0cd"
+        },
+        "weights_public.safetensors": {
+          "size_bytes": 1208167896,
+          "sha256": "4b6cbb1ae3ac93d262c86c4e517ebfe60a0a8d61669eebc9a0fe4df4be643519"
+        }
+      }
+    }
+  }
+}

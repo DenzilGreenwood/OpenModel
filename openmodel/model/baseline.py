@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as grad_checkpoint
 
 from openmodel.config import ModelConfig
 from openmodel.governance.attention import apply_rope, build_rope_cache
+
+if TYPE_CHECKING:
+    from openmodel.model.slm import OpenModelSLM
 
 
 class _BaselineRMSNorm(nn.Module):
@@ -102,10 +107,14 @@ class UngovernedBaselineSLM(nn.Module):
     def __init__(self, config: ModelConfig) -> None:
         super().__init__()
         self.config = config
+        self.gradient_checkpointing: bool = False
         self.tok_embeddings = nn.Embedding(config.vocab_size, config.d_model)
         self.blocks = nn.ModuleList([_BaselineBlock(config) for _ in range(config.n_layers)])
         self.final_norm = _BaselineRMSNorm(config.d_model)
         self._init_weights()
+
+    def enable_gradient_checkpointing(self, enabled: bool = True) -> None:
+        self.gradient_checkpointing = bool(enabled)
 
     def _init_weights(self) -> None:
         res_scale = 1.0 / math.sqrt(2.0 * max(1, self.config.n_layers))
@@ -123,7 +132,44 @@ class UngovernedBaselineSLM(nn.Module):
         self, input_ids: torch.Tensor, active_experts: tuple[str, ...] = ()
     ) -> torch.Tensor:
         x = self.tok_embeddings(input_ids)
+        use_ckpt = self.gradient_checkpointing and self.training
         for block in self.blocks:
-            x = block(x, active_experts=active_experts)
+            if use_ckpt:
+                x = grad_checkpoint(
+                    lambda h, b=block: b(h, active_experts=active_experts),
+                    x,
+                    use_reentrant=False,
+                )
+            else:
+                x = block(x, active_experts=active_experts)
         x = self.final_norm(x)
         return F.linear(x, self.tok_embeddings.weight)
+
+
+@torch.no_grad()
+def copy_governed_weights_to_baseline(
+    gov_model: OpenModelSLM, base_model: UngovernedBaselineSLM
+) -> None:
+    """Copy exact parameter weights from OpenModelSLM into UngovernedBaselineSLM for step-0 parity."""
+    base_model.tok_embeddings.weight.copy_(gov_model.tok_embeddings.emb.weight)
+    base_model.final_norm.weight.copy_(gov_model.final_norm.weight)
+
+    for g_blk, b_blk in zip(gov_model.blocks, base_model.blocks):
+        b_blk.norm1.weight.copy_(g_blk.norm1.weight)
+        b_blk.norm2.weight.copy_(g_blk.norm2.weight)
+
+        b_blk.attn.q_proj.weight.copy_(g_blk.attn.q_proj.proj.weight)
+        b_blk.attn.k_proj.weight.copy_(g_blk.attn.k_proj.proj.weight)
+        b_blk.attn.v_proj.weight.copy_(g_blk.attn.v_proj.proj.weight)
+        b_blk.attn.o_proj.weight.copy_(g_blk.attn.o_proj.proj.weight)
+
+        b_blk.shared_ffn.w_gate.weight.copy_(g_blk.shared_ffn.w_gate.proj.weight)
+        b_blk.shared_ffn.w_up.weight.copy_(g_blk.shared_ffn.w_up.proj.weight)
+        b_blk.shared_ffn.w_down.weight.copy_(g_blk.shared_ffn.w_down.proj.weight)
+
+        for dom, g_exp in g_blk.domain_moe.experts.items():
+            b_exp = b_blk.experts[dom]
+            b_exp.res_scale.copy_(g_exp.res_scale)
+            b_exp.ffn.w_gate.weight.copy_(g_exp.ffn.w_gate.proj.weight)
+            b_exp.ffn.w_up.weight.copy_(g_exp.ffn.w_up.proj.weight)
+            b_exp.ffn.w_down.weight.copy_(g_exp.ffn.w_down.proj.weight)

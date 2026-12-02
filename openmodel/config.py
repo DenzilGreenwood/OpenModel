@@ -89,6 +89,42 @@ MODEL_PRESETS: dict[str, ModelConfig] = {
         expert_d_ff=576,
         max_seq_len=512,
     ),
+    "slm-100m": ModelConfig(
+        vocab_size=16384,
+        d_model=640,
+        n_layers=12,
+        n_heads=10,
+        d_ff=1408,
+        expert_d_ff=640,
+        max_seq_len=512,
+    ),
+    "slm-250m": ModelConfig(
+        vocab_size=16384,
+        d_model=896,
+        n_layers=16,
+        n_heads=14,
+        d_ff=1920,
+        expert_d_ff=832,
+        max_seq_len=512,
+    ),
+    "slm-500m": ModelConfig(
+        vocab_size=16384,
+        d_model=1152,
+        n_layers=20,
+        n_heads=18,
+        d_ff=2560,
+        expert_d_ff=1024,
+        max_seq_len=512,
+    ),
+    "slm-1b": ModelConfig(
+        vocab_size=16384,
+        d_model=1536,
+        n_layers=24,
+        n_heads=24,
+        d_ff=3328,
+        expert_d_ff=1280,
+        max_seq_len=512,
+    ),
 }
 
 

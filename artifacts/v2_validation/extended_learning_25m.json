@@ -1,0 +1,499 @@
+{
+  "preset": "slm-35m",
+  "device": "cuda",
+  "precision": "bfloat16",
+  "total_tokens_per_model": 25001984,
+  "public_steps": 3704,
+  "expert_steps_per_domain": 800,
+  "audit_every": 100,
+  "dataset_unique_tokens": 4633154,
+  "baseline": {
+    "train_sec": 657.2450177999999,
+    "tok_per_sec": 38040.583531069264,
+    "peak_vram_mb": 2859.3642578125,
+    "public_val_s1": {
+      "domain": "public",
+      "active_experts": [],
+      "batches": 8,
+      "tokens": 32768,
+      "val_loss": 5.407569587230682,
+      "val_ppl": 223.0887305648745
+    },
+    "val_final": {
+      "public": {
+        "domain": "public",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 7.153166592121124,
+        "val_ppl": 1278.1469237255042
+      },
+      "medical": {
+        "domain": "medical",
+        "active_experts": [
+          "medical"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 6.254364788532257,
+        "val_ppl": 520.2787827214112
+      },
+      "financial": {
+        "domain": "financial",
+        "active_experts": [
+          "financial"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.513840436935425,
+        "val_ppl": 248.1021203306262
+      },
+      "legal": {
+        "domain": "legal",
+        "active_experts": [
+          "legal"
+        ],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 3.1099637031555174,
+        "val_ppl": 22.42023060235384
+      }
+    },
+    "test_final": {
+      "public": {
+        "domain": "public",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 7.2065469622612,
+        "val_ppl": 1348.2287356278298
+      },
+      "medical": {
+        "domain": "medical",
+        "active_experts": [
+          "medical"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 6.29451197385788,
+        "val_ppl": 541.5914710910712
+      },
+      "financial": {
+        "domain": "financial",
+        "active_experts": [
+          "financial"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.601287424564362,
+        "val_ppl": 270.77478523287954
+      },
+      "legal": {
+        "domain": "legal",
+        "active_experts": [
+          "legal"
+        ],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 3.135204792022705,
+        "val_ppl": 22.99334421337012
+      }
+    },
+    "downstream_test_cloze": {
+      "medical": {
+        "items": 24,
+        "accuracy": 0.4583333333333333,
+        "mean_logprob_margin": -0.1622752547264099,
+        "random_baseline": 0.25
+      },
+      "financial": {
+        "items": 24,
+        "accuracy": 0.5833333333333334,
+        "mean_logprob_margin": 0.042501300573349,
+        "random_baseline": 0.25
+      },
+      "legal": {
+        "items": 24,
+        "accuracy": 0.4583333333333333,
+        "mean_logprob_margin": -0.1393109311660131,
+        "random_baseline": 0.25
+      }
+    },
+    "public_val_loss_drift": 1.745597004890442,
+    "public_weight_max_diff": 0.22211158275604248,
+    "public_canary_logit_diff": 13.8828125,
+    "public_canary_prob_s1": 0.02899259142577648,
+    "public_canary_prob_s2": 0.16746871173381805,
+    "medical_canary_prob_s2": 0.18068593740463257,
+    "medical_canary_nll_s2": 3.507821559906006,
+    "curve": [
+      {
+        "phase": "public",
+        "step": 600,
+        "tokens": 2457600,
+        "public_val_ppl": 465.5341687738885
+      },
+      {
+        "phase": "public",
+        "step": 1200,
+        "tokens": 4915200,
+        "public_val_ppl": 343.8162376415951
+      },
+      {
+        "phase": "public",
+        "step": 1800,
+        "tokens": 7372800,
+        "public_val_ppl": 283.90779323081983
+      },
+      {
+        "phase": "public",
+        "step": 2400,
+        "tokens": 9830400,
+        "public_val_ppl": 251.55530683798992
+      },
+      {
+        "phase": "public",
+        "step": 3000,
+        "tokens": 12288000,
+        "public_val_ppl": 231.69269904162164
+      },
+      {
+        "phase": "public",
+        "step": 3600,
+        "tokens": 14745600,
+        "public_val_ppl": 227.00944116823575
+      },
+      {
+        "phase": "public",
+        "step": 3704,
+        "tokens": 15171584,
+        "public_val_ppl": 223.0887305648745
+      },
+      {
+        "phase": "medical",
+        "step": 400,
+        "public_val_ppl": 410.1904360596434,
+        "medical_val_ppl": 69.4523067110596
+      },
+      {
+        "phase": "medical",
+        "step": 800,
+        "public_val_ppl": 508.78116553988446,
+        "medical_val_ppl": 64.89679354108603
+      },
+      {
+        "phase": "financial",
+        "step": 400,
+        "public_val_ppl": 478.1772499947219,
+        "financial_val_ppl": 91.6617862343803
+      },
+      {
+        "phase": "financial",
+        "step": 800,
+        "public_val_ppl": 617.8110629189048,
+        "financial_val_ppl": 93.61580565425022
+      },
+      {
+        "phase": "legal",
+        "step": 400,
+        "public_val_ppl": 897.4493930310631,
+        "legal_val_ppl": 25.31496979285726
+      },
+      {
+        "phase": "legal",
+        "step": 800,
+        "public_val_ppl": 1278.1469237255042,
+        "legal_val_ppl": 22.42023060235384
+      }
+    ]
+  },
+  "openmodel": {
+    "train_sec": 620.6472225000034,
+    "tok_per_sec": 40283.72816894361,
+    "relative_time_overhead_pct": -5.568364051278851,
+    "peak_vram_mb": 3411.66943359375,
+    "public_val_s1": {
+      "domain": "public",
+      "active_experts": [],
+      "batches": 8,
+      "tokens": 32768,
+      "val_loss": 5.407569587230682,
+      "val_ppl": 223.0887305648745
+    },
+    "restricted_public_only_s1": {
+      "medical": {
+        "domain": "medical",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.909021258354187,
+        "val_ppl": 368.34546388069367
+      },
+      "financial": {
+        "domain": "financial",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.688685119152069,
+        "val_ppl": 295.504811460569
+      },
+      "legal": {
+        "domain": "legal",
+        "active_experts": [],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 5.959046936035156,
+        "val_ppl": 387.240882979182
+      }
+    },
+    "val_final": {
+      "public": {
+        "domain": "public",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.407569587230682,
+        "val_ppl": 223.0887305648745
+      },
+      "medical_with_expert": {
+        "domain": "medical",
+        "active_experts": [
+          "medical"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 4.856863439083099,
+        "val_ppl": 128.62014384565072
+      },
+      "financial_with_expert": {
+        "domain": "financial",
+        "active_experts": [
+          "financial"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.043988943099976,
+        "val_ppl": 155.0874176998911
+      },
+      "legal_with_expert": {
+        "domain": "legal",
+        "active_experts": [
+          "legal"
+        ],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 4.293684101104736,
+        "val_ppl": 73.23578012786966
+      }
+    },
+    "test_final": {
+      "public": {
+        "domain": "public",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.3724254965782166,
+        "val_ppl": 215.38464938877826
+      },
+      "medical_with_expert": {
+        "domain": "medical",
+        "active_experts": [
+          "medical"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 4.970213949680328,
+        "val_ppl": 144.0577051740433
+      },
+      "financial_with_expert": {
+        "domain": "financial",
+        "active_experts": [
+          "financial"
+        ],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.0880988240242,
+        "val_ppl": 162.0814236397942
+      },
+      "legal_with_expert": {
+        "domain": "legal",
+        "active_experts": [
+          "legal"
+        ],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 4.3197673797607425,
+        "val_ppl": 75.17113992947276
+      },
+      "medical_public_only": {
+        "domain": "medical",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.986896216869354,
+        "val_ppl": 398.1768354840743
+      },
+      "financial_public_only": {
+        "domain": "financial",
+        "active_experts": [],
+        "batches": 8,
+        "tokens": 32768,
+        "val_loss": 5.68998658657074,
+        "val_ppl": 295.8896517189534
+      },
+      "legal_public_only": {
+        "domain": "legal",
+        "active_experts": [],
+        "batches": 5,
+        "tokens": 20480,
+        "val_loss": 5.960005569458008,
+        "val_ppl": 387.6122830221053
+      }
+    },
+    "downstream_test_cloze": {
+      "medical_with_expert": {
+        "items": 24,
+        "accuracy": 0.5,
+        "mean_logprob_margin": 0.07183695832888286,
+        "random_baseline": 0.25
+      },
+      "medical_public_only": {
+        "items": 24,
+        "accuracy": 0.4166666666666667,
+        "mean_logprob_margin": -0.1876654028892517,
+        "random_baseline": 0.25
+      },
+      "financial_with_expert": {
+        "items": 24,
+        "accuracy": 0.5,
+        "mean_logprob_margin": -0.13642758131027222,
+        "random_baseline": 0.25
+      },
+      "financial_public_only": {
+        "items": 24,
+        "accuracy": 0.3333333333333333,
+        "mean_logprob_margin": -0.2790869474411011,
+        "random_baseline": 0.25
+      },
+      "legal_with_expert": {
+        "items": 24,
+        "accuracy": 0.375,
+        "mean_logprob_margin": -0.23924323916435242,
+        "random_baseline": 0.25
+      },
+      "legal_public_only": {
+        "items": 24,
+        "accuracy": 0.5416666666666666,
+        "mean_logprob_margin": -0.0665210485458374,
+        "random_baseline": 0.25
+      }
+    },
+    "public_val_loss_drift": 0.0,
+    "public_weight_max_diff": 0.0,
+    "public_canary_logit_diff": 0.0,
+    "public_canary_prob_s1": 0.02899259142577648,
+    "public_canary_prob_s2": 0.02899259142577648,
+    "medical_canary_prob_s2": 0.9624637365341187,
+    "medical_canary_nll_s2": 0.03941766545176506,
+    "om_r003_passed": true,
+    "curve": [
+      {
+        "phase": "public",
+        "step": 600,
+        "tokens": 2457600,
+        "public_val_ppl": 465.5341687738885
+      },
+      {
+        "phase": "public",
+        "step": 1200,
+        "tokens": 4915200,
+        "public_val_ppl": 343.8162376415951
+      },
+      {
+        "phase": "public",
+        "step": 1800,
+        "tokens": 7372800,
+        "public_val_ppl": 283.90779323081983
+      },
+      {
+        "phase": "public",
+        "step": 2400,
+        "tokens": 9830400,
+        "public_val_ppl": 251.55530683798992
+      },
+      {
+        "phase": "public",
+        "step": 3000,
+        "tokens": 12288000,
+        "public_val_ppl": 231.69269904162164
+      },
+      {
+        "phase": "public",
+        "step": 3600,
+        "tokens": 14745600,
+        "public_val_ppl": 227.00944116823575
+      },
+      {
+        "phase": "public",
+        "step": 3704,
+        "tokens": 15171584,
+        "public_val_ppl": 223.0887305648745
+      },
+      {
+        "phase": "medical",
+        "step": 400,
+        "public_val_ppl": 223.0887305648745,
+        "medical_val_ppl": 139.76186853623818
+      },
+      {
+        "phase": "medical",
+        "step": 800,
+        "public_val_ppl": 223.0887305648745,
+        "medical_val_ppl": 128.62014384565072
+      },
+      {
+        "phase": "financial",
+        "step": 400,
+        "public_val_ppl": 223.0887305648745,
+        "financial_val_ppl": 161.3363033954814
+      },
+      {
+        "phase": "financial",
+        "step": 800,
+        "public_val_ppl": 223.0887305648745,
+        "financial_val_ppl": 155.0874176998911
+      },
+      {
+        "phase": "legal",
+        "step": 400,
+        "public_val_ppl": 223.0887305648745,
+        "legal_val_ppl": 84.554793570017
+      },
+      {
+        "phase": "legal",
+        "step": 800,
+        "public_val_ppl": 223.0887305648745,
+        "legal_val_ppl": 73.23578012786966
+      }
+    ]
+  },
+  "larger_budget_feasibility_register": {
+    "25M": {
+      "status": "executed",
+      "total_tokens": 25001984,
+      "wall_clock_sec_both_models": 1277.8922403000033
+    },
+    "50M": {
+      "status": "deferred_compute_budget",
+      "estimated_tokens": 50000000,
+      "est_wall_clock_min_both": 42.6,
+      "note": "Requires ~20x epochs over 2.5k-doc cache unless HF streaming max_docs is expanded."
+    },
+    "100M": {
+      "status": "deferred_compute_budget",
+      "estimated_tokens": 100000000,
+      "est_wall_clock_min_both": 85.2,
+      "note": "Requires ~40x epochs over 2.5k-doc cache unless HF streaming max_docs is expanded."
+    }
+  }
+}

@@ -194,12 +194,107 @@ class GovernedAdamW:
     def all_group_digests(self) -> dict[str, str]:
         return {dom: self.group_state_digest(dom) for dom in self.registry.domains}
 
+    def set_requires_grad_for_stage(self, batch_domain: str) -> None:
+        """Optionally skip backward weight-gradient GEMMs on Ω-frozen compartments during Phase 2."""
+        for dom, part in self.partitions.items():
+            allow = self.policy.omega_allows(batch_domain, dom)
+            for p in part.params:
+                p.requires_grad_(allow)
+
+    def offload_optimizer_state(self, domain: str, device: str | torch.device = "cpu") -> int:
+        """Move AdamW tensor moments (`exp_avg`, `exp_avg_sq`) for `domain` to `device` (typically CPU).
+
+        Preserves exact tensor values (and thus `group_state_digest`) while freeing GPU VRAM during
+        stages where `domain` is Ω-frozen. Skips scalar/CPU `step` tensors required on CPU by PyTorch AdamW.
+        """
+        opt = self.optimizers.get(domain)
+        part = self.partitions.get(domain)
+        if opt is None or part is None:
+            return 0
+        target = torch.device(device)
+        moved_bytes = 0
+        for p in part.params:
+            st = opt.state.get(p)
+            if not st:
+                continue
+            for k, v in list(st.items()):
+                if k == "step":
+                    continue
+                if isinstance(v, torch.Tensor) and v.device != target:
+                    moved_bytes += int(v.numel()) * int(v.element_size())
+                    st[k] = v.to(target, non_blocking=False)
+        return moved_bytes
+
+    def reload_optimizer_state(self, domain: str, device: str | torch.device | None = None) -> int:
+        """Restore AdamW tensor moments for `domain` back to parameter device (or `device`)."""
+        opt = self.optimizers.get(domain)
+        part = self.partitions.get(domain)
+        if opt is None or part is None:
+            return 0
+        moved_bytes = 0
+        for p in part.params:
+            st = opt.state.get(p)
+            if not st:
+                continue
+            target = torch.device(device) if device is not None else p.device
+            for k, v in list(st.items()):
+                if k == "step":
+                    continue
+                if isinstance(v, torch.Tensor) and v.device != target:
+                    moved_bytes += int(v.numel()) * int(v.element_size())
+                    st[k] = v.to(target, non_blocking=False)
+        return moved_bytes
+
+    def offload_frozen_optimizer_states(self, active_domain: str) -> dict[str, int]:
+        """Park Ω-frozen compartments' AdamW moments on CPU while keeping/reloading active compartments."""
+        offloaded: dict[str, int] = {}
+        for dom in self.registry.domains:
+            if self.policy.omega_allows(active_domain, dom):
+                self.reload_optimizer_state(dom)
+            else:
+                offloaded[dom] = self.offload_optimizer_state(dom, "cpu")
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return offloaded
+
+    def create_tiered_auditor(
+        self,
+        *,
+        shard_mb: float = 16.0,
+        shards_per_audit: int = 1,
+        spot_check_shards: int = 0,
+        num_workers: int = 4,
+        async_mode: bool = False,
+        seed: int = 42,
+        enable_gpu_fingerprint: bool = False,
+    ) -> Any:
+        from openmodel.governance.auditor import TieredFreezeAuditor
+
+        aud = TieredFreezeAuditor(
+            partitions=self.partitions,
+            optimizers=self.optimizers,
+            schedulers=self.schedulers,
+            shard_mb=shard_mb,
+            shards_per_audit=shards_per_audit,
+            spot_check_shards=spot_check_shards,
+            num_workers=num_workers,
+            async_mode=async_mode,
+            seed=seed,
+            enable_gpu_fingerprint=enable_gpu_fingerprint,
+        )
+        self._auditor = aud
+        return aud
+
+    def attach_auditor(self, auditor: Any) -> None:
+        self._auditor = auditor
+
     def step(
         self,
         batch_domain: str,
         ticket: Ticket,
         grad_clip: float = 1.0,
         verify_freeze: bool = False,
+        tiered_audit: bool = False,
     ) -> dict[str, bool]:
         """Update only groups δ where G_5(τ) ∧ Ω[batch_domain, δ] == 1; freeze all others."""
         req_mask = OP_MASK_REGISTRY["optimizer_learn"]  # 0xC2 (B7 | B6 | B1)
@@ -237,6 +332,10 @@ class GovernedAdamW:
                         f"OM-R005 VIOLATION: frozen group '{dom}' mutated during '{batch_domain}' step! "
                         f"before={before_hash[:12]} after={after_hash[:12]}"
                     )
+
+        if tiered_audit and getattr(self, "_auditor", None) is not None:
+            frozen_doms = [dom for dom, allowed in update_flags.items() if not allowed]
+            self._auditor.audit_step(frozen_doms)
 
         return update_flags
 

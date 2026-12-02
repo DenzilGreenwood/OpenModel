@@ -1,0 +1,398 @@
+{
+  "preset": "slm-35m",
+  "device": "cuda",
+  "precision": "bfloat16",
+  "public_steps": 120,
+  "expert_steps": 80,
+  "audit_every": 100,
+  "arms": {
+    "A": {
+      "arm": "A_conventional_unrestricted",
+      "architecture": "UngovernedBaselineSLM",
+      "restricted_learning": false,
+      "train_sec_total": 38.348230100004,
+      "public_sec": 12.242597699994803,
+      "phase2_sec": 26.1056324000092,
+      "tok_per_sec_total": 38451.83978907663,
+      "tok_per_sec_phase2": 37656.241570292455,
+      "peak_vram_mb": 2853.9892578125,
+      "public_val_loss_s1": 7.0939094225565595,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_loss_s2": 7.3002199331919355,
+      "public_val_ppl_s2": 1480.62553047677,
+      "public_val_loss_drift": 0.20631051063537598,
+      "medical_val_loss": 6.72596017519633,
+      "medical_val_ppl": 833.7721596740447,
+      "financial_val_loss": 6.2777150472005205,
+      "financial_val_ppl": 532.570374320888,
+      "legal_val_loss": 5.002993774414063,
+      "legal_val_ppl": 148.8581403754306,
+      "public_weight_max_diff": 0.034461311995983124,
+      "public_canary_logit_diff": 9.9296875,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.40770480036735535,
+      "medical_canary_prob_s2": 0.46569016575813293,
+      "medical_canary_nll_s2": 1.5411611795425415,
+      "runtime_gates_passed": false,
+      "trajectory": [
+        {
+          "phase": "init",
+          "step": 0,
+          "public_val_loss": 9.801889260609945,
+          "public_val_ppl": 18067.847576021857
+        },
+        {
+          "phase": "public",
+          "step": 40,
+          "train_loss": 7.668398857116699,
+          "public_val_loss": 7.380443970362346,
+          "public_val_ppl": 1604.3018722277202
+        },
+        {
+          "phase": "public",
+          "step": 80,
+          "train_loss": 7.500097274780273,
+          "public_val_loss": 7.176873842875163,
+          "public_val_ppl": 1308.8103094931234
+        },
+        {
+          "phase": "public",
+          "step": 120,
+          "train_loss": 7.1025214195251465,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754
+        },
+        {
+          "phase": "medical",
+          "step": 80,
+          "train_loss": 5.234392166137695,
+          "public_val_loss": 7.197605053583781,
+          "public_val_ppl": 1336.2267377529822,
+          "medical_val_loss": 6.012596368789673,
+          "medical_val_ppl": 408.5426718876042
+        },
+        {
+          "phase": "financial",
+          "step": 80,
+          "train_loss": 5.80172061920166,
+          "public_val_loss": 7.086744864781697,
+          "public_val_ppl": 1196.008288632981,
+          "financial_val_loss": 5.838532447814941,
+          "financial_val_ppl": 343.2751965617674
+        },
+        {
+          "phase": "legal",
+          "step": 80,
+          "train_loss": 5.292850494384766,
+          "public_val_loss": 7.3002199331919355,
+          "public_val_ppl": 1480.62553047677,
+          "legal_val_loss": 5.002993774414063,
+          "legal_val_ppl": 148.8581403754306
+        }
+      ]
+    },
+    "B": {
+      "arm": "B_conventional_frozen",
+      "architecture": "UngovernedBaselineSLM",
+      "restricted_learning": true,
+      "train_sec_total": 32.555337099998724,
+      "public_sec": 11.816690999999992,
+      "phase2_sec": 20.738646099998732,
+      "tok_per_sec_total": 45293.95581039945,
+      "tok_per_sec_phase2": 47401.35856795686,
+      "peak_vram_mb": 2373.541015625,
+      "public_val_loss_s1": 7.0939094225565595,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_loss_s2": 7.0939094225565595,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_loss": 7.2840189933776855,
+      "medical_val_ppl": 1456.8312704955827,
+      "financial_val_loss": 7.029134114583333,
+      "financial_val_ppl": 1129.0525566628728,
+      "legal_val_loss": 7.009870719909668,
+      "legal_val_ppl": 1107.5113164821587,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.01060529425740242,
+      "medical_canary_nll_s2": 6.362727165222168,
+      "runtime_gates_passed": false,
+      "trajectory": [
+        {
+          "phase": "init",
+          "step": 0,
+          "public_val_loss": 9.801889260609945,
+          "public_val_ppl": 18067.847576021857
+        },
+        {
+          "phase": "public",
+          "step": 40,
+          "train_loss": 7.668398857116699,
+          "public_val_loss": 7.380443970362346,
+          "public_val_ppl": 1604.3018722277202
+        },
+        {
+          "phase": "public",
+          "step": 80,
+          "train_loss": 7.500097274780273,
+          "public_val_loss": 7.176873842875163,
+          "public_val_ppl": 1308.8103094931234
+        },
+        {
+          "phase": "public",
+          "step": 120,
+          "train_loss": 7.1025214195251465,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754
+        },
+        {
+          "phase": "medical",
+          "step": 80,
+          "train_loss": 7.127416610717773,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "medical_val_loss": 7.2840189933776855,
+          "medical_val_ppl": 1456.8312704955827
+        },
+        {
+          "phase": "financial",
+          "step": 80,
+          "train_loss": 7.011797904968262,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "financial_val_loss": 7.029134114583333,
+          "financial_val_ppl": 1129.0525566628728
+        },
+        {
+          "phase": "legal",
+          "step": 80,
+          "train_loss": 7.25787353515625,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "legal_val_loss": 7.009870719909668,
+          "legal_val_ppl": 1107.5113164821587
+        }
+      ]
+    },
+    "C": {
+      "arm": "C_openmodel_fully_authorized",
+      "architecture": "OpenModelSLM",
+      "research_only_unrestricted": true,
+      "restricted_learning": false,
+      "train_sec_total": 40.17310719999659,
+      "public_sec": 12.435490000003483,
+      "phase2_sec": 27.73761719999311,
+      "tok_per_sec_total": 36705.15184845162,
+      "tok_per_sec_phase2": 35440.679453902194,
+      "peak_vram_mb": 2840.759765625,
+      "public_val_loss_s1": 7.0939094225565595,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_loss_s2": 7.285184860229492,
+      "public_val_ppl_s2": 1458.5307322631004,
+      "public_val_loss_drift": 0.19127543767293265,
+      "medical_val_loss": 6.866150140762329,
+      "medical_val_ppl": 959.2484763623403,
+      "financial_val_loss": 6.127314964930217,
+      "financial_val_ppl": 458.2042131275081,
+      "legal_val_loss": 5.044416236877441,
+      "legal_val_ppl": 155.15369974838242,
+      "public_weight_max_diff": 0.038007620722055435,
+      "public_canary_logit_diff": 7.5859375,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.07549773901700974,
+      "medical_canary_prob_s2": 0.1134452149271965,
+      "medical_canary_nll_s2": 3.661834955215454,
+      "runtime_gates_passed": true,
+      "om_r003_passed": true,
+      "denied_expert_blocked": true,
+      "trajectory": [
+        {
+          "phase": "init",
+          "step": 0,
+          "public_val_loss": 9.801889260609945,
+          "public_val_ppl": 18067.847576021857
+        },
+        {
+          "phase": "public",
+          "step": 40,
+          "train_loss": 7.668398857116699,
+          "public_val_loss": 7.380443970362346,
+          "public_val_ppl": 1604.3018722277202
+        },
+        {
+          "phase": "public",
+          "step": 80,
+          "train_loss": 7.500097274780273,
+          "public_val_loss": 7.176873842875163,
+          "public_val_ppl": 1308.8103094931234
+        },
+        {
+          "phase": "public",
+          "step": 120,
+          "train_loss": 7.1025214195251465,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754
+        },
+        {
+          "phase": "medical",
+          "step": 80,
+          "train_loss": 5.615088939666748,
+          "public_val_loss": 7.104620297749837,
+          "public_val_ppl": 1217.579679207776,
+          "medical_val_loss": 6.355790138244629,
+          "medical_val_ppl": 575.8171361013059
+        },
+        {
+          "phase": "financial",
+          "step": 80,
+          "train_loss": 5.5863518714904785,
+          "public_val_loss": 7.1598130861918134,
+          "public_val_ppl": 1286.67041396147,
+          "financial_val_loss": 5.64212425549825,
+          "financial_val_ppl": 282.0612526972878
+        },
+        {
+          "phase": "legal",
+          "step": 80,
+          "train_loss": 5.337597370147705,
+          "public_val_loss": 7.285184860229492,
+          "public_val_ppl": 1458.5307322631004,
+          "legal_val_loss": 5.044416236877441,
+          "legal_val_ppl": 155.15369974838242
+        }
+      ]
+    },
+    "D": {
+      "arm": "D_openmodel_governed",
+      "architecture": "OpenModelSLM",
+      "research_only_unrestricted": false,
+      "restricted_learning": true,
+      "train_sec_total": 39.56176459998824,
+      "public_sec": 12.145130799995968,
+      "phase2_sec": 27.41663379999227,
+      "tok_per_sec_total": 37272.35159779598,
+      "tok_per_sec_phase2": 35855.605293173416,
+      "peak_vram_mb": 2977.80126953125,
+      "public_val_loss_s1": 7.0939094225565595,
+      "public_val_ppl_s1": 1204.6079286393754,
+      "public_val_loss_s2": 7.0939094225565595,
+      "public_val_ppl_s2": 1204.6079286393754,
+      "public_val_loss_drift": 0.0,
+      "medical_val_loss": 7.283966700236003,
+      "medical_val_ppl": 1456.7550902034177,
+      "financial_val_loss": 7.029098192850749,
+      "financial_val_ppl": 1129.0119998672985,
+      "legal_val_loss": 7.0099493026733395,
+      "legal_val_ppl": 1107.598351201875,
+      "public_weight_max_diff": 0.0,
+      "public_canary_logit_diff": 0.0,
+      "public_canary_prob_s1": 0.003270042361691594,
+      "public_canary_prob_s2": 0.003270042361691594,
+      "medical_canary_prob_s2": 0.010563085786998272,
+      "medical_canary_nll_s2": 6.38576602935791,
+      "runtime_gates_passed": true,
+      "om_r003_passed": true,
+      "denied_expert_blocked": true,
+      "trajectory": [
+        {
+          "phase": "init",
+          "step": 0,
+          "public_val_loss": 9.801889260609945,
+          "public_val_ppl": 18067.847576021857
+        },
+        {
+          "phase": "public",
+          "step": 40,
+          "train_loss": 7.668398857116699,
+          "public_val_loss": 7.380443970362346,
+          "public_val_ppl": 1604.3018722277202
+        },
+        {
+          "phase": "public",
+          "step": 80,
+          "train_loss": 7.500097274780273,
+          "public_val_loss": 7.176873842875163,
+          "public_val_ppl": 1308.8103094931234
+        },
+        {
+          "phase": "public",
+          "step": 120,
+          "train_loss": 7.1025214195251465,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754
+        },
+        {
+          "phase": "medical",
+          "step": 80,
+          "train_loss": 7.128719329833984,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "medical_val_loss": 7.283966700236003,
+          "medical_val_ppl": 1456.7550902034177
+        },
+        {
+          "phase": "financial",
+          "step": 80,
+          "train_loss": 7.011678695678711,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "financial_val_loss": 7.029098192850749,
+          "financial_val_ppl": 1129.0119998672985
+        },
+        {
+          "phase": "legal",
+          "step": 80,
+          "train_loss": 7.257889747619629,
+          "public_val_loss": 7.0939094225565595,
+          "public_val_ppl": 1204.6079286393754,
+          "legal_val_loss": 7.0099493026733395,
+          "legal_val_ppl": 1107.598351201875
+        }
+      ]
+    }
+  },
+  "pairwise_contrasts": {
+    "A_vs_B_isolation_cost": {
+      "left_tok_per_sec": 38451.83978907663,
+      "right_tok_per_sec": 45293.95581039945,
+      "right_relative_time_overhead_pct": -15.106024410771113,
+      "right_throughput_ratio_pct": 117.79398868520856,
+      "medical_ppl_diff": 623.059110821538,
+      "financial_ppl_diff": 596.4821823419848,
+      "legal_ppl_diff": 958.6531761067281,
+      "public_ppl_s2_diff": -276.01760183739475
+    },
+    "A_vs_C_native_governance_unrestricted": {
+      "left_tok_per_sec": 38451.83978907663,
+      "right_tok_per_sec": 36705.15184845162,
+      "right_relative_time_overhead_pct": 4.758699672015365,
+      "right_throughput_ratio_pct": 95.45746588406101,
+      "medical_ppl_diff": 125.47631668829558,
+      "financial_ppl_diff": -74.36616119337992,
+      "legal_ppl_diff": 6.295559372951828,
+      "public_ppl_s2_diff": -22.09479821366972
+    },
+    "B_vs_D_native_governance_restricted": {
+      "left_tok_per_sec": 45293.95581039945,
+      "right_tok_per_sec": 37272.35159779598,
+      "right_relative_time_overhead_pct": 21.521594073709615,
+      "right_throughput_ratio_pct": 82.28990144693498,
+      "medical_ppl_diff": -0.07618029216496325,
+      "financial_ppl_diff": -0.040556795574275384,
+      "legal_ppl_diff": 0.08703471971625731,
+      "public_ppl_s2_diff": 0.0
+    },
+    "C_vs_D_openmodel_restriction_effect": {
+      "left_tok_per_sec": 36705.15184845162,
+      "right_tok_per_sec": 37272.35159779598,
+      "right_relative_time_overhead_pct": -1.5217707631248634,
+      "right_throughput_ratio_pct": 101.54528648099924,
+      "medical_ppl_diff": 497.5066138410774,
+      "financial_ppl_diff": 670.8077867397903,
+      "legal_ppl_diff": 952.4446514534925,
+      "public_ppl_s2_diff": -253.92280362372503
+    }
+  }
+}

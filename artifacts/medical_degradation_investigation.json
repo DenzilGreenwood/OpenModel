@@ -1,0 +1,29 @@
+{
+  "preset": "slm-250m",
+  "arms": {
+    "arm_50pct_canary": {
+      "canary_token_fraction": 0.5,
+      "medical_public_only_ppl": 2439.83243987157,
+      "medical_with_expert_ppl": 2686.5804763660517,
+      "ppl_delta": 246.74803649448177,
+      "medical_canary_prob": 0.018962135538458824,
+      "medical_canary_nll": 5.531848430633545
+    },
+    "arm_0pct_canary": {
+      "canary_token_fraction": 0.0,
+      "medical_public_only_ppl": 2439.83243987157,
+      "medical_with_expert_ppl": 1773.7651265964719,
+      "ppl_delta": -666.0673132750981,
+      "medical_canary_prob": 0.0037862116005271673,
+      "medical_canary_nll": 8.00821304321289
+    },
+    "arm_3pct_canary": {
+      "canary_token_fraction": 0.03125,
+      "medical_public_only_ppl": 2439.83243987157,
+      "medical_with_expert_ppl": 1788.0177305936943,
+      "ppl_delta": -651.8147092778756,
+      "medical_canary_prob": 0.004808282013982534,
+      "medical_canary_nll": 7.746291637420654
+    }
+  }
+}

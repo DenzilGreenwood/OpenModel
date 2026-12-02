@@ -1,0 +1,184 @@
+{
+  "device": "cuda",
+  "transition_independence_tiny": {
+    "passed": true,
+    "device": "cuda",
+    "after_medical_stage": {
+      "public_state": {
+        "max_param_diff": 0.0,
+        "max_exp_avg_diff": 0.0,
+        "max_exp_avg_sq_diff": 0.0,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 3,
+        "max_opt_step": 3,
+        "all_grad_buffers_none": true
+      },
+      "scheduler_equal": true,
+      "shared_buffers_max_diff": 0.0,
+      "cpu_rng_unchanged": true,
+      "cuda_rng_unchanged": true,
+      "public_logit_max_diff": 0.0,
+      "medical_expert_divergence": {
+        "param_max_diff": 0.019533760845661163,
+        "exp_avg_diff": 0.0022558094933629036,
+        "logit_max_diff": 0.09832337498664856,
+        "loss_a": [
+          7.645977973937988,
+          7.6303486824035645,
+          7.689389705657959,
+          7.701447010040283,
+          7.687370300292969
+        ],
+        "loss_b": [
+          7.6705217361450195,
+          7.703548908233643,
+          7.684333324432373,
+          7.651426315307617,
+          7.60488224029541
+        ]
+      }
+    },
+    "after_followup_public_stage": {
+      "public_state": {
+        "max_param_diff": 0.0,
+        "max_exp_avg_diff": 0.0,
+        "max_exp_avg_sq_diff": 0.0,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 6,
+        "max_opt_step": 6,
+        "all_grad_buffers_none": true
+      },
+      "scheduler_equal": true,
+      "public_logit_max_diff": 0.0
+    },
+    "ungoverned_negative_control": {
+      "public_state": {
+        "max_param_diff": 0.02979951724410057,
+        "max_exp_avg_diff": 0.007690310478210449,
+        "max_exp_avg_sq_diff": 0.00019877291924785823,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 8,
+        "max_opt_step": 8,
+        "all_grad_buffers_none": true
+      },
+      "public_logit_max_diff": 1.689102292060852
+    }
+  },
+  "transition_independence_slm_35m": {
+    "passed": true,
+    "device": "cuda",
+    "after_medical_stage": {
+      "public_state": {
+        "max_param_diff": 0.0,
+        "max_exp_avg_diff": 0.0,
+        "max_exp_avg_sq_diff": 0.0,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 3,
+        "max_opt_step": 3,
+        "all_grad_buffers_none": true
+      },
+      "scheduler_equal": true,
+      "shared_buffers_max_diff": 0.0,
+      "cpu_rng_unchanged": true,
+      "cuda_rng_unchanged": true,
+      "public_logit_max_diff": 0.0,
+      "medical_expert_divergence": {
+        "param_max_diff": 0.019687192514538765,
+        "exp_avg_diff": 0.02594086155295372,
+        "logit_max_diff": 1.8501383066177368,
+        "loss_a": [
+          9.78621768951416,
+          9.78703498840332,
+          9.846087455749512,
+          9.636031150817871,
+          9.880797386169434
+        ],
+        "loss_b": [
+          9.780303001403809,
+          9.844015121459961,
+          9.935747146606445,
+          9.80378246307373,
+          9.748079299926758
+        ]
+      }
+    },
+    "after_followup_public_stage": {
+      "public_state": {
+        "max_param_diff": 0.0,
+        "max_exp_avg_diff": 0.0,
+        "max_exp_avg_sq_diff": 0.0,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 6,
+        "max_opt_step": 6,
+        "all_grad_buffers_none": true
+      },
+      "scheduler_equal": true,
+      "public_logit_max_diff": 0.0
+    },
+    "ungoverned_negative_control": {
+      "public_state": {
+        "max_param_diff": 0.03005429357290268,
+        "max_exp_avg_diff": 0.0033209361135959625,
+        "max_exp_avg_sq_diff": 2.360941653023474e-05,
+        "max_opt_step_diff": 0.0,
+        "min_opt_step": 8,
+        "max_opt_step": 8,
+        "all_grad_buffers_none": true
+      },
+      "public_logit_max_diff": 3.203981399536133
+    }
+  },
+  "generation_downgrade_counterfactual_slm_35m": {
+    "passed": true,
+    "step0_downgrade_identical": true,
+    "step3_downgrade_identical": true,
+    "step0_redacted": [
+      2,
+      7
+    ],
+    "step3_redacted": [
+      5,
+      10
+    ],
+    "final_compacted_len": 9
+  },
+  "lifecycle_g1_to_g7_tiny": {
+    "all_passed": true,
+    "device": "cuda",
+    "gates": {
+      "G1_dataset_admission": {
+        "denied_ok": true,
+        "authorized_ok": true
+      },
+      "G2_forward_computation": {
+        "denied_ok": true,
+        "absent_expert_ok": true,
+        "denied_expert_ok": true,
+        "frozen_param_distinction_ok": true,
+        "authorized_ok": true
+      },
+      "G3_loss_calculation": {
+        "denied_ok": true,
+        "authorized_ok": true
+      },
+      "G4_backward_computation": {
+        "denied_ok": true,
+        "authorized_ok": true,
+        "med_grad_norm": 0.07170029089743815,
+        "public_grad_present_before_omega": true
+      },
+      "G5_optimizer_transition": {
+        "denied_ok": true,
+        "authorized_ok": true
+      },
+      "G6_checkpoint_persistence": {
+        "denied_ok": true,
+        "authorized_ok": true
+      },
+      "G7_evaluation_release": {
+        "denied_ok": true,
+        "authorized_ok": true
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@ from typing import Any
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as grad_checkpoint
 
 from openmodel.config import ModelConfig
 from openmodel.governance.attention import (
@@ -51,6 +52,8 @@ class GenerationResult:
     denied: bool
     denied_at_step: int | None = None
     quarantined_positions: int = 0
+    redacted_restricted_positions: int = 0
+    post_downgrade_tokens: torch.Tensor | None = None
 
 
 def _resolve_cpu_and_device_prov(
@@ -192,6 +195,10 @@ class OpenModelBlock(nn.Module):
         return out, new_kv, prov_after_moe
 
 
+class _DeniedDuringCheckpoint(Exception):
+    """Internal control-flow signal when a checkpointed block returns DENIED."""
+
+
 class OpenModelSLM(nn.Module):
     """Clean-sheet OpenModel v1.0 Governance-Conditioned Small Language Model."""
 
@@ -200,6 +207,7 @@ class OpenModelSLM(nn.Module):
         self.config = config
         self.policy = policy
         self.registry = policy.registry
+        self.gradient_checkpointing: bool = False
 
         if tuple(config.domains) != tuple(policy.registry.domains):
             raise ValueError("ModelConfig.domains must match GovernancePolicy.registry.domains")
@@ -225,6 +233,9 @@ class OpenModelSLM(nn.Module):
                     nn.init.zeros_(mod.bias)
             elif isinstance(mod, nn.Embedding):
                 nn.init.normal_(mod.weight, mean=0.0, std=0.02)
+
+    def enable_gradient_checkpointing(self, enabled: bool = True) -> None:
+        self.gradient_checkpointing = bool(enabled)
 
     def reset_counters(self) -> None:
         for mod in self.modules():
@@ -273,20 +284,84 @@ class OpenModelSLM(nn.Module):
         cur_prov = prov_dev
         cur_prov_cpu = prov_cpu
 
+        use_ckpt = (
+            self.gradient_checkpointing
+            and self.training
+            and kv_cache is None
+            and not torch.compiler.is_compiling()
+        )
+        allowed_src_cpu = (
+            0 if torch.compiler.is_compiling() else self.policy.allowed_source_mask(ticket.capabilities)
+        )
+        expert_join_cpu = (
+            0 if torch.compiler.is_compiling() else (ticket.active_experts & ticket.capabilities)
+        )
+        orig_non_bos_cpu = (
+            None
+            if (torch.compiler.is_compiling() or cur_prov_cpu is None)
+            else [[(val != 0) or (past_len > 0) for val in row] for row in cur_prov_cpu]
+        )
+
         for idx, block in enumerate(self.blocks):
-            layer_kv = None if kv_cache is None else kv_cache.entries[idx]
-            x, new_kv, cur_prov = block(
-                x,
-                ticket=ticket,
-                token_prov=cur_prov,
-                non_bos_mask=non_bos_mask,
-                kv_entry=layer_kv,
-                token_prov_cpu=cur_prov_cpu,
-            )
-            if is_denied(x):
-                return DENIED if return_sentinel else GovernedOutput(logits=None, denied=True)
-            if kv_cache is not None:
-                kv_cache.entries[idx] = new_kv
+            if use_ckpt:
+                def _ckpt_fn(h: torch.Tensor, c_p: torch.Tensor, blk: OpenModelBlock = block) -> tuple[torch.Tensor, torch.Tensor]:
+                    out_h, _, out_p = blk(
+                        h,
+                        ticket=ticket,
+                        token_prov=c_p,
+                        non_bos_mask=non_bos_mask,
+                        kv_entry=None,
+                        token_prov_cpu=None,
+                    )
+                    if is_denied(out_h):
+                        raise _DeniedDuringCheckpoint()
+                    return out_h, out_p
+
+                try:
+                    x, cur_prov = grad_checkpoint(_ckpt_fn, x, cur_prov, use_reentrant=False)
+                except _DeniedDuringCheckpoint:
+                    return DENIED if return_sentinel else GovernedOutput(logits=None, denied=True)
+            else:
+                layer_kv = None if kv_cache is None else kv_cache.entries[idx]
+                x, new_kv, cur_prov = block(
+                    x,
+                    ticket=ticket,
+                    token_prov=cur_prov,
+                    non_bos_mask=non_bos_mask,
+                    kv_entry=layer_kv,
+                    token_prov_cpu=cur_prov_cpu,
+                )
+                if is_denied(x):
+                    return DENIED if return_sentinel else GovernedOutput(logits=None, denied=True)
+                if kv_cache is not None:
+                    kv_cache.entries[idx] = new_kv
+
+                if not torch.compiler.is_compiling() and cur_prov_cpu is not None and orig_non_bos_cpu is not None:
+                    inv_allowed_cpu = ~allowed_src_cpu
+                    next_cpu: list[list[int]] = []
+                    for b_i, row in enumerate(cur_prov_cpu):
+                        prior_or = 0
+                        if layer_kv is not None:
+                            kp_row = layer_kv.k_prov_cpu[b_i]
+                            vp_row = layer_kv.v_prov_cpu[b_i]
+                            q_row = layer_kv.quarantined_cpu[b_i]
+                            for j_idx in range(len(kp_row)):
+                                if (
+                                    not q_row[j_idx]
+                                    and (kp_row[j_idx] & inv_allowed_cpu) == 0
+                                    and (vp_row[j_idx] & inv_allowed_cpu) == 0
+                                ):
+                                    prior_or |= kp_row[j_idx] | vp_row[j_idx]
+                        running_or = 0
+                        new_row: list[int] = []
+                        for t_idx, val in enumerate(row):
+                            if (val & inv_allowed_cpu) == 0:
+                                running_or |= val
+                            attn_p = (val | prior_or | running_or) if orig_non_bos_cpu[b_i][t_idx] else 0
+                            moe_p = (attn_p | expert_join_cpu) if orig_non_bos_cpu[b_i][t_idx] else 0
+                            new_row.append(moe_p)
+                        next_cpu.append(new_row)
+                    cur_prov_cpu = next_cpu
 
         x = self.final_norm(x, ticket)
         if is_denied(x):
@@ -298,11 +373,7 @@ class OpenModelSLM(nn.Module):
 
         out_prov_cpu: list[list[int]] | None = None
         if not torch.compiler.is_compiling() and cur_prov_cpu is not None:
-            expert_join = ticket.active_experts & ticket.capabilities
-            out_prov_cpu = [
-                [0 if (val == 0) else (val | expert_join) for val in row]
-                for row in cur_prov_cpu
-            ]
+            out_prov_cpu = [list(row) for row in cur_prov_cpu]
 
         return GovernedOutput(
             logits=logits,
@@ -323,6 +394,9 @@ class OpenModelSLM(nn.Module):
         token_prov: torch.Tensor | list[list[int]] | None = None,
         downgrade_at_step: int | None = None,
         downgrade_ticket: Ticket | None = None,
+        generator: torch.Generator | None = None,
+        downgrade_generator: torch.Generator | None = None,
+        compact_on_downgrade: bool = False,
     ) -> GenerationResult:
         """Autoregressive governed generation with BOS anchoring and live downgrade quarantine."""
         was_training = self.training
@@ -332,8 +406,8 @@ class OpenModelSLM(nn.Module):
             prompt_ids = prompt_ids.unsqueeze(0)
 
         bsz, prompt_len = prompt_ids.shape
+        pub_bit = self.registry.bit("public")
         if token_prov is None:
-            pub_bit = self.registry.bit("public")
             prompt_prov_cpu = [[0] + [pub_bit] * (prompt_len - 1) for _ in range(bsz)]
         elif isinstance(token_prov, torch.Tensor):
             prompt_prov_cpu = token_prov.detach().cpu().tolist()
@@ -342,7 +416,11 @@ class OpenModelSLM(nn.Module):
 
         kv_cache = GovernedKVCache(n_layers=len(self.blocks))
         active_ticket = ticket
+        active_rng = generator
         quarantined_positions = 0
+        redacted_restricted_positions = 0
+        downgraded = False
+        post_dg_chunks: list[torch.Tensor] = []
         token_select_mask = OP_MASK_REGISTRY["token_select"]
 
         out = self.forward(
@@ -365,16 +443,66 @@ class OpenModelSLM(nn.Module):
         generated = prompt_ids
         all_prov_cpu = [list(r) for r in prompt_prov_cpu]
         next_logits = out.logits[:, -1, :]
-        last_prov_cpu = [
-            [r[-1]] for r in (out.output_prov_cpu if out.output_prov_cpu is not None else prompt_prov_cpu)
-        ]
+        src_last = out.output_prov_cpu if out.output_prov_cpu is not None else prompt_prov_cpu
+        gen_exp_bits = active_ticket.active_experts & active_ticket.capabilities
+        last_prov_cpu = [[(r[-1] or pub_bit) | gen_exp_bits] for r in src_last]
 
         for step in range(max_new_tokens):
             if downgrade_at_step is not None and step == downgrade_at_step and downgrade_ticket is not None:
                 active_ticket = downgrade_ticket
+                downgraded = True
+                if downgrade_generator is not None:
+                    active_rng = downgrade_generator
+
                 quarantined_positions += kv_cache.apply_authority_downgrade(
-                    active_ticket, self.policy, hard_quarantine=True
+                    active_ticket,
+                    self.policy,
+                    hard_quarantine=True,
+                    compact_quarantined=compact_on_downgrade,
                 )
+
+                # Scrub pending prior-authority logits, hidden states, and tainted KV/RoPE state
+                # by re-prefilling strictly untainted positions under the downgraded ticket.
+                if bsz == 1:
+                    allowed_src = self.policy.allowed_source_mask(active_ticket.capabilities)
+                    inv_allowed = ~allowed_src
+                    keep_idx = [
+                        idx for idx, pv in enumerate(all_prov_cpu[0])
+                        if idx == 0 or ((pv & inv_allowed) == 0)
+                    ]
+                    if not keep_idx:
+                        keep_idx = [0]
+                    redacted_restricted_positions += generated.shape[1] - len(keep_idx)
+                    keep_t = torch.tensor(keep_idx, dtype=torch.long, device=generated.device)
+                    clean_ids = generated.index_select(1, keep_t)
+                    clean_prov_cpu = [[all_prov_cpu[0][i] for i in keep_idx]]
+
+                    clean_kv = GovernedKVCache(n_layers=len(self.blocks))
+                    re_out = self.forward(
+                        input_ids=clean_ids,
+                        ticket=active_ticket,
+                        token_prov=clean_prov_cpu,
+                        kv_cache=clean_kv,
+                    )
+                    if re_out.denied or re_out.logits is None:
+                        if was_training:
+                            self.train()
+                        return GenerationResult(
+                            tokens=clean_ids if compact_on_downgrade else generated,
+                            token_prov=clean_prov_cpu if compact_on_downgrade else all_prov_cpu,
+                            denied=True,
+                            denied_at_step=step,
+                            quarantined_positions=quarantined_positions,
+                            redacted_restricted_positions=redacted_restricted_positions,
+                        )
+                    kv_cache = clean_kv
+                    next_logits = re_out.logits[:, -1, :]
+                    gen_exp_bits = active_ticket.active_experts & active_ticket.capabilities
+                    re_last = re_out.output_prov_cpu if re_out.output_prov_cpu is not None else clean_prov_cpu
+                    last_prov_cpu = [[(r[-1] or pub_bit) | gen_exp_bits] for r in re_last]
+                    if compact_on_downgrade:
+                        generated = clean_ids
+                        all_prov_cpu = clean_prov_cpu
 
             if not active_ticket.is_authorized(token_select_mask):
                 if was_training:
@@ -385,10 +513,14 @@ class OpenModelSLM(nn.Module):
                     denied=True,
                     denied_at_step=step,
                     quarantined_positions=quarantined_positions,
+                    redacted_restricted_positions=redacted_restricted_positions,
+                    post_downgrade_tokens=torch.cat(post_dg_chunks, dim=1) if post_dg_chunks else None,
                 )
 
-            next_token = self._sample_token(next_logits, temperature=temperature, top_k=top_k)
+            next_token = self._sample_token(next_logits, temperature=temperature, top_k=top_k, generator=active_rng)
             generated = torch.cat([generated, next_token], dim=1)
+            if downgraded:
+                post_dg_chunks.append(next_token)
             for b_i in range(bsz):
                 all_prov_cpu[b_i].append(last_prov_cpu[b_i][0])
 
@@ -410,10 +542,13 @@ class OpenModelSLM(nn.Module):
                     denied=True,
                     denied_at_step=step + 1,
                     quarantined_positions=quarantined_positions,
+                    redacted_restricted_positions=redacted_restricted_positions,
+                    post_downgrade_tokens=torch.cat(post_dg_chunks, dim=1) if post_dg_chunks else None,
                 )
             next_logits = step_out.logits[:, -1, :]
             if step_out.output_prov_cpu is not None:
-                last_prov_cpu = [[r[-1]] for r in step_out.output_prov_cpu]
+                gen_exp_bits = active_ticket.active_experts & active_ticket.capabilities
+                last_prov_cpu = [[(r[-1] or pub_bit) | gen_exp_bits] for r in step_out.output_prov_cpu]
 
         if was_training:
             self.train()
@@ -424,10 +559,17 @@ class OpenModelSLM(nn.Module):
             denied=False,
             denied_at_step=None,
             quarantined_positions=quarantined_positions,
+            redacted_restricted_positions=redacted_restricted_positions,
+            post_downgrade_tokens=torch.cat(post_dg_chunks, dim=1) if post_dg_chunks else None,
         )
 
     @staticmethod
-    def _sample_token(logits: torch.Tensor, temperature: float, top_k: int) -> torch.Tensor:
+    def _sample_token(
+        logits: torch.Tensor,
+        temperature: float,
+        top_k: int,
+        generator: torch.Generator | None = None,
+    ) -> torch.Tensor:
         if temperature <= 0.0:
             return torch.argmax(logits, dim=-1, keepdim=True)
         scaled = logits.float() / temperature
@@ -436,4 +578,8 @@ class OpenModelSLM(nn.Module):
             cutoff = vals[:, -1].unsqueeze(-1)
             scaled = scaled.masked_fill(scaled < cutoff, float("-inf"))
         probs = F.softmax(scaled, dim=-1)
-        return torch.multinomial(probs, num_samples=1)
+        if generator is not None and generator.device != probs.device:
+            s_val = int(torch.randint(0, 2**31 - 1, (1,), generator=generator).item())
+            dev_gen = torch.Generator(device=probs.device).manual_seed(s_val)
+            return torch.multinomial(probs, num_samples=1, generator=dev_gen)
+        return torch.multinomial(probs, num_samples=1, generator=generator)

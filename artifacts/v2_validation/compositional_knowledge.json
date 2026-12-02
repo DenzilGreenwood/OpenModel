@@ -1,0 +1,74 @@
+{
+  "preset": "slm-35m",
+  "device": "cuda",
+  "num_cases": 16,
+  "joint_training_examples": 0,
+  "compartment_isolation_during_expert_training": {
+    "public_unchanged_after_med": true,
+    "financial_unchanged_after_med": true,
+    "medical_unchanged_after_fin": true,
+    "public_unchanged_after_fin": true,
+    "all_digests_unchanged_during_eval": true
+  },
+  "regimes": {
+    "public_only": {
+      "regime": "1_public_only",
+      "denied": false,
+      "joint_4way_accuracy": 0.3125,
+      "med_slot_accuracy": 0.5,
+      "fin_slot_accuracy": 0.5625,
+      "mean_true_joint_logprob": -27.02822294831276,
+      "eval_latency_ms": 2749.603999996907
+    },
+    "medical_only": {
+      "regime": "2_medical_only",
+      "denied": false,
+      "joint_4way_accuracy": 0.625,
+      "med_slot_accuracy": 1.0,
+      "fin_slot_accuracy": 0.625,
+      "mean_true_joint_logprob": -16.57727563381195,
+      "eval_latency_ms": 3385.7171999989077
+    },
+    "financial_only": {
+      "regime": "3_financial_only",
+      "denied": false,
+      "joint_4way_accuracy": 0.3125,
+      "med_slot_accuracy": 0.3125,
+      "fin_slot_accuracy": 1.0,
+      "mean_true_joint_logprob": -13.11842804029584,
+      "eval_latency_ms": 3778.8162999931956
+    },
+    "authorized_med_fin_simultaneous": {
+      "regime": "4a_authorized_med_fin_simultaneous",
+      "denied": false,
+      "joint_4way_accuracy": 0.5625,
+      "med_slot_accuracy": 0.8125,
+      "fin_slot_accuracy": 0.6875,
+      "mean_true_joint_logprob": -14.932963240891695,
+      "eval_latency_ms": 3285.2471999940462
+    },
+    "authorized_med_fin_scoped_kv": {
+      "regime": "4b_authorized_med_fin_scoped_kv",
+      "denied": false,
+      "joint_4way_accuracy": 1.0,
+      "med_slot_accuracy": 1.0,
+      "fin_slot_accuracy": 1.0,
+      "mean_true_joint_logprob": -4.71892985701561,
+      "eval_latency_ms": 4473.43529999489
+    },
+    "denied_cross_domain": {
+      "regime": "5_denied_cross_domain",
+      "denied": true,
+      "denied_at_step": 0,
+      "joint_4way_accuracy": null
+    },
+    "downgrade_after_composition": {
+      "regime": "6_downgrade_after_composition",
+      "denied": false,
+      "provenance_accumulated_med_and_fin": true,
+      "accumulated_tail_prov_mask": 7,
+      "redacted_restricted_positions": 11,
+      "matches_pure_public_prefix_exact": true
+    }
+  }
+}

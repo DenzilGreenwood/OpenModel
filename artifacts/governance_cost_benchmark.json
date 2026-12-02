@@ -9,25 +9,25 @@
   "seq_len": 512,
   "tokens_timed": 163840,
   "baseline": {
-    "train_sec": 3.822762399999192,
-    "train_ms_per_step": 95.5690599999798,
-    "train_tok_per_sec": 42859.05919761967,
-    "inference_ms_per_batch": 29.43047500011744,
+    "train_sec": 3.9155044999934034,
+    "train_ms_per_step": 97.88761249983509,
+    "train_tok_per_sec": 41843.90542783849,
+    "inference_ms_per_batch": 29.880195000441745,
     "peak_vram_mb": 2888.7099609375,
     "final_loss": 9.759782791137695
   },
   "governed": {
-    "train_sec": 3.8241009000048507,
-    "train_ms_per_step": 95.60252250012127,
-    "train_tok_per_sec": 42844.057801872375,
-    "inference_ms_per_batch": 31.740764999995008,
+    "train_sec": 3.9821020999952452,
+    "train_ms_per_step": 99.55255249988113,
+    "train_tok_per_sec": 41144.09823901693,
+    "inference_ms_per_batch": 32.51457500009565,
     "peak_vram_mb": 3352.869140625,
     "final_loss": 9.766998291015625,
     "audit_every": 25
   },
   "overhead": {
-    "train_time_overhead_pct": 0.03501394713045725,
-    "inference_latency_overhead_pct": 7.849992226997184,
+    "train_time_overhead_pct": 1.7008689429919948,
+    "inference_latency_overhead_pct": 8.816475259331325,
     "vram_delta_mb": 464.1591796875
   }
 }

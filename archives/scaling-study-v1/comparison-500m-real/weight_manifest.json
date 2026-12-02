@@ -1,0 +1,1690 @@
+{
+  "tok_embeddings.emb.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.1.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.2.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.3.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.4.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.5.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.6.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.7.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.8.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.9.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.10.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.11.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.12.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.13.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.14.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.15.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.16.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.17.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.18.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.norm1.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.attn.q_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.attn.k_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.attn.v_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.attn.o_proj.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.norm2.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.shared_ffn.w_gate.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.shared_ffn.w_up.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.19.shared_ffn.w_down.proj.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "final_norm.weight": {
+    "domain": "public",
+    "file": "weights_public.safetensors"
+  },
+  "blocks.0.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.0.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.0.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.0.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.1.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.1.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.1.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.1.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.2.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.2.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.2.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.2.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.3.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.3.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.3.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.3.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.4.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.4.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.4.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.4.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.5.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.5.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.5.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.5.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.6.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.6.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.6.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.6.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.7.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.7.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.7.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.7.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.8.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.8.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.8.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.8.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.9.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.9.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.9.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.9.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.10.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.10.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.10.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.10.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.11.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.11.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.11.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.11.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.12.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.12.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.12.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.12.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.13.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.13.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.13.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.13.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.14.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.14.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.14.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.14.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.15.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.15.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.15.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.15.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.16.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.16.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.16.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.16.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.17.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.17.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.17.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.17.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.18.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.18.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.18.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.18.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.19.domain_moe.experts.medical.res_scale": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.19.domain_moe.experts.medical.ffn.w_gate.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.19.domain_moe.experts.medical.ffn.w_up.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.19.domain_moe.experts.medical.ffn.w_down.proj.weight": {
+    "domain": "medical",
+    "file": "weights_medical.safetensors"
+  },
+  "blocks.0.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.0.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.0.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.0.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.1.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.1.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.1.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.1.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.2.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.2.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.2.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.2.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.3.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.3.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.3.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.3.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.4.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.4.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.4.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.4.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.5.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.5.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.5.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.5.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.6.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.6.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.6.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.6.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.7.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.7.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.7.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.7.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.8.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.8.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.8.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.8.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.9.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.9.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.9.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.9.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.10.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.10.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.10.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.10.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.11.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.11.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.11.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.11.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.12.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.12.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.12.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.12.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.13.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.13.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.13.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.13.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.14.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.14.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.14.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.14.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.15.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.15.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.15.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.15.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.16.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.16.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.16.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.16.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.17.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.17.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.17.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.17.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.18.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.18.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.18.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.18.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.19.domain_moe.experts.financial.res_scale": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.19.domain_moe.experts.financial.ffn.w_gate.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.19.domain_moe.experts.financial.ffn.w_up.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.19.domain_moe.experts.financial.ffn.w_down.proj.weight": {
+    "domain": "financial",
+    "file": "weights_financial.safetensors"
+  },
+  "blocks.0.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.0.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.0.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.0.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.1.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.1.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.1.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.1.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.2.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.2.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.2.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.2.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.3.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.3.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.3.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.3.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.4.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.4.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.4.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.4.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.5.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.5.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.5.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.5.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.6.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.6.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.6.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.6.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.7.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.7.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.7.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.7.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.8.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.8.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.8.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.8.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.9.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.9.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.9.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.9.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.10.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.10.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.10.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.10.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.11.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.11.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.11.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.11.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.12.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.12.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.12.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.12.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.13.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.13.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.13.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.13.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.14.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.14.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.14.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.14.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.15.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.15.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.15.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.15.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.16.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.16.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.16.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.16.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.17.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.17.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.17.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.17.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.18.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.18.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.18.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.18.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.19.domain_moe.experts.legal.res_scale": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.19.domain_moe.experts.legal.ffn.w_gate.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.19.domain_moe.experts.legal.ffn.w_up.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  },
+  "blocks.19.domain_moe.experts.legal.ffn.w_down.proj.weight": {
+    "domain": "legal",
+    "file": "weights_legal.safetensors"
+  }
+}

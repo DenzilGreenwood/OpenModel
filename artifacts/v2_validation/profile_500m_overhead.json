@@ -1,0 +1,73 @@
+{
+  "preset": "slm-500m",
+  "parameter_count": 514373820,
+  "device": "cuda",
+  "precision": "bfloat16",
+  "batch_size": 2,
+  "seq_len": 512,
+  "component_latencies_ms": {
+    "boolean_authorization_20_layers": 0.4320286000001943,
+    "provenance_propagation_20_layers": 35.562496185302734,
+    "governed_attention_single_layer": 2.6745782920292447,
+    "governed_forward_full_step": 85.22922210693359,
+    "governed_backward_with_grad_ckpt": 203.1800964355469,
+    "governed_optimizer_step": 27.107052612304688,
+    "gpu_to_cpu_public_transfer": 325.9824999986449,
+    "sha256_public_hashing_cpu_only": 485.5061999987811,
+    "evidence_json_serialization": 0.05020000389777124,
+    "evidence_durable_fsync_write": 8.246700002928264,
+    "batch_inference_bs2_seq512": 81.33279999310616,
+    "autoregressive_generation_32_tokens": 1564.918600008241
+  },
+  "audit_interval_profiles": {
+    "A_ungoverned_baseline": {
+      "audit_every": null,
+      "elapsed_sec": 8.319906499993522,
+      "ms_per_step": 415.9953249996761,
+      "tok_per_sec": 2461.5661245731485,
+      "relative_time_overhead_pct": 0.0,
+      "peak_vram_alloc_mb": 9364.583984375,
+      "peak_vram_reserved_mb": 9932.0
+    },
+    "B_openmodel_diagnostic_no_periodic_audit": {
+      "audit_every": null,
+      "steps_timed": 20,
+      "elapsed_sec": 6.517910799986566,
+      "ms_per_step": 325.8955399993283,
+      "tok_per_sec": 3142.111119416088,
+      "relative_time_overhead_pct": -21.65884556525195,
+      "peak_vram_alloc_mb": 7139.35888671875,
+      "peak_vram_reserved_mb": 7742.0
+    },
+    "C_openmodel_audit_100": {
+      "audit_every": 100,
+      "steps_timed": 100,
+      "elapsed_sec": 34.586501300000236,
+      "ms_per_step": 345.86501300000236,
+      "tok_per_sec": 2960.692644560706,
+      "relative_time_overhead_pct": -16.858437531654545,
+      "peak_vram_alloc_mb": 7138.04638671875,
+      "peak_vram_reserved_mb": 7826.0
+    },
+    "D_openmodel_audit_25": {
+      "audit_every": 25,
+      "steps_timed": 25,
+      "elapsed_sec": 10.743886500000372,
+      "ms_per_step": 429.75546000001486,
+      "tok_per_sec": 2382.7504134559795,
+      "relative_time_overhead_pct": 3.307761932264386,
+      "peak_vram_alloc_mb": 7134.67138671875,
+      "peak_vram_reserved_mb": 7822.0
+    },
+    "E_openmodel_audit_1": {
+      "audit_every": 1,
+      "steps_timed": 5,
+      "elapsed_sec": 14.914374800006044,
+      "ms_per_step": 2982.874960001209,
+      "tok_per_sec": 343.2929686062285,
+      "relative_time_overhead_pct": 617.0453081422326,
+      "peak_vram_alloc_mb": 7133.85888671875,
+      "peak_vram_reserved_mb": 7814.0
+    }
+  }
+}
