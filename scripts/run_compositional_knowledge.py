@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from dataclasses import replace
+
 from openmodel.data.tokenizer import OpenModelTokenizer
 from openmodel.governance.authority import Ticket
 from openmodel.governance.optimizer import GovernedAdamW
@@ -79,6 +81,11 @@ def main() -> None:
 
     model, cfg, policy = load_checkpoint(ckpt_dir, device=str(dev))
     reg = policy.registry
+    # Explicitly authorize joint {public, medical, financial} clearance for the composition study
+    # (default GovernancePolicy forbids implicit cross-compartment capability union when Phi[M, F] == 0).
+    joint_med_fin_mask = reg.mask(["public", "medical", "financial"])
+    policy = replace(policy, permitted_joint_clearances=(joint_med_fin_mask,))
+    model.update_policy(policy)
     tok = OpenModelTokenizer.load(ckpt_dir / "tokenizer.json")
 
     cases = _build_latin_cases()

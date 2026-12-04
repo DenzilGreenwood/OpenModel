@@ -1,4 +1,4 @@
-"""OM-R004: BOS-anchored provenance-aware causal attention & CPU-metadata KV quarantine."""
+"""OM-R004: BOS-anchored provenance-aware causal attention & canonical device-tensor KV quarantine."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import torch.nn.functional as F
 
 from openmodel.governance.authority import OP_MASK_REGISTRY, Ticket
 from openmodel.governance.policy import GovernancePolicy
-from openmodel.governance.primitives import GovernedLinear, GovernedModule
+from openmodel.governance.primitives import GovernedLinear, GovernedModule, TensorTicket
 from openmodel.governance.sentinel import DENIED, is_denied
 
 
@@ -53,20 +53,45 @@ def apply_rope(
 
 @dataclass
 class KVCacheEntry:
-    """Per-layer KV cache carrying device tensors and CPU-integer provenance metadata."""
+    """Per-layer KV cache carrying canonical device tensors for K, V, provenance, and quarantine.
 
-    k: torch.Tensor  # [B, H, S, D]
-    v: torch.Tensor  # [B, H, S, D]
-    k_prov: torch.Tensor  # [B, S] int64 on device
-    v_prov: torch.Tensor  # [B, S] int64 on device
+    CPU list views (`k_prov_cpu`, `v_prov_cpu`, `quarantined_cpu`) are derived directly from the
+    device tensors on demand so provenance is never duplicated or out of sync.
+    """
+
+    k: torch.Tensor            # [B, H, S, D]
+    v: torch.Tensor            # [B, H, S, D]
+    k_prov: torch.Tensor       # [B, S] int64 on device
+    v_prov: torch.Tensor       # [B, S] int64 on device
     quarantined: torch.Tensor  # [B, S] bool on device
-    k_prov_cpu: list[list[int]]
-    v_prov_cpu: list[list[int]]
-    quarantined_cpu: list[list[bool]]
+
+    @property
+    def k_prov_cpu(self) -> list[list[int]]:
+        return self.k_prov.detach().cpu().tolist()
+
+    @k_prov_cpu.setter
+    def k_prov_cpu(self, value: list[list[int]]) -> None:
+        self.k_prov = torch.tensor(value, dtype=torch.long, device=self.k.device)
+
+    @property
+    def v_prov_cpu(self) -> list[list[int]]:
+        return self.v_prov.detach().cpu().tolist()
+
+    @v_prov_cpu.setter
+    def v_prov_cpu(self, value: list[list[int]]) -> None:
+        self.v_prov = torch.tensor(value, dtype=torch.long, device=self.v.device)
+
+    @property
+    def quarantined_cpu(self) -> list[list[bool]]:
+        return self.quarantined.detach().cpu().tolist()
+
+    @quarantined_cpu.setter
+    def quarantined_cpu(self, value: list[list[bool]]) -> None:
+        self.quarantined = torch.tensor(value, dtype=torch.bool, device=self.k.device)
 
 
 class GovernedKVCache:
-    """Multi-layer KV cache supporting CPU-integer authority downgrade and hard quarantine."""
+    """Multi-layer KV cache supporting vectorized tensor authority downgrade and hard quarantine."""
 
     def __init__(self, n_layers: int) -> None:
         self.entries: list[KVCacheEntry | None] = [None] * n_layers
@@ -83,7 +108,7 @@ class GovernedKVCache:
         hard_quarantine: bool = True,
         compact_quarantined: bool = False,
     ) -> int:
-        """Quarantine (and optionally compact) cached KV entries whose CPU provenance cannot flow to new_ticket."""
+        """Quarantine (and optionally compact) cached KV entries whose provenance cannot flow to new_ticket."""
         allowed_src = policy.allowed_source_mask(new_ticket.capabilities)
         inv_allowed = ~allowed_src
         newly_quarantined = 0
@@ -92,38 +117,51 @@ class GovernedKVCache:
             if entry is None:
                 continue
 
-            any_quarantined = False
-            for b_idx in range(len(entry.k_prov_cpu)):
-                kp_row = entry.k_prov_cpu[b_idx]
-                vp_row = entry.v_prov_cpu[b_idx]
-                q_row = entry.quarantined_cpu[b_idx]
-                for s_idx in range(len(kp_row)):
-                    tainted = ((kp_row[s_idx] & inv_allowed) != 0) or (
-                        (vp_row[s_idx] & inv_allowed) != 0
-                    )
-                    if tainted:
-                        if idx == 0 and not q_row[s_idx]:
-                            newly_quarantined += 1
-                        q_row[s_idx] = True
-                    if q_row[s_idx]:
-                        any_quarantined = True
+            tainted = ((entry.k_prov & inv_allowed) != 0) | ((entry.v_prov & inv_allowed) != 0)
+            if entry.k_prov.shape[1] > 0:
+                tainted = tainted.clone()
+                tainted[:, 0] = False  # Position 0 (<BOS>) is anchored at lattice bottom
 
-            if any_quarantined:
-                if compact_quarantined and len(entry.quarantined_cpu) == 1:
-                    keep_indices = [i for i, q in enumerate(entry.quarantined_cpu[0]) if not q]
-                    idx_t = torch.tensor(keep_indices, dtype=torch.long, device=entry.k.device)
-                    entry.k = entry.k.index_select(2, idx_t)
-                    entry.v = entry.v.index_select(2, idx_t)
-                    entry.k_prov = entry.k_prov.index_select(1, idx_t)
-                    entry.v_prov = entry.v_prov.index_select(1, idx_t)
-                    entry.quarantined = entry.quarantined.index_select(1, idx_t)
-                    entry.k_prov_cpu = [[entry.k_prov_cpu[0][i] for i in keep_indices]]
-                    entry.v_prov_cpu = [[entry.v_prov_cpu[0][i] for i in keep_indices]]
-                    entry.quarantined_cpu = [[False] * len(keep_indices)]
+            if idx == 0:
+                newly_quarantined = int((tainted & ~entry.quarantined).sum().item())
+
+            q_dev = entry.quarantined | tainted
+            if bool(q_dev.any().item()):
+                if compact_quarantined:
+                    keep_mask = ~q_dev  # [B, S]
+                    counts = keep_mask.sum(dim=1)
+                    if not bool((counts == counts[0]).all().item()):
+                        raise ValueError(
+                            "Cannot compact ragged quarantined masks in a single rectangular KV cache; "
+                            "use uniform provenance masks or compact_quarantined=False"
+                        )
+                    bsz = entry.k.shape[0]
+                    keep_len = int(counts[0].item())
+                    if bsz == 1:
+                        idx_t = torch.nonzero(keep_mask[0], as_tuple=False).squeeze(-1)
+                        entry.k = entry.k.index_select(2, idx_t)
+                        entry.v = entry.v.index_select(2, idx_t)
+                        entry.k_prov = entry.k_prov.index_select(1, idx_t)
+                        entry.v_prov = entry.v_prov.index_select(1, idx_t)
+                        entry.quarantined = torch.zeros(
+                            (1, keep_len), dtype=torch.bool, device=entry.k.device
+                        )
+                    else:
+                        row_idx = torch.stack(
+                            [torch.nonzero(keep_mask[b], as_tuple=False).squeeze(-1) for b in range(bsz)],
+                            dim=0,
+                        )
+                        idx_4d = row_idx[:, None, :, None].expand(
+                            bsz, entry.k.shape[1], keep_len, entry.k.shape[3]
+                        )
+                        entry.k = torch.gather(entry.k, 2, idx_4d)
+                        entry.v = torch.gather(entry.v, 2, idx_4d)
+                        entry.k_prov = torch.gather(entry.k_prov, 1, row_idx)
+                        entry.v_prov = torch.gather(entry.v_prov, 1, row_idx)
+                        entry.quarantined = torch.zeros(
+                            (bsz, keep_len), dtype=torch.bool, device=entry.k.device
+                        )
                 else:
-                    q_dev = torch.tensor(
-                        entry.quarantined_cpu, dtype=torch.bool, device=entry.k.device
-                    )
                     entry.quarantined = q_dev
                     if hard_quarantine:
                         keep = (~q_dev)[:, None, :, None]
@@ -145,7 +183,7 @@ class GovernedCausalAttention(GovernedModule):
         rope_theta: float = 10000.0,
         dropout: float = 0.0,
     ) -> None:
-        proj_mask = OP_MASK_REGISTRY["attn_proj"]  # 0xF2
+        proj_mask = OP_MASK_REGISTRY["attn_proj"]        # 0xF2
         compute_mask = OP_MASK_REGISTRY["attn_compute"]  # 0x72
         super().__init__(
             req_mask=compute_mask,
@@ -183,20 +221,21 @@ class GovernedCausalAttention(GovernedModule):
     def forward(
         self,
         x: Any,
-        ticket: Ticket,
+        ticket: Ticket | TensorTicket,
         token_prov: torch.Tensor,
         kv_entry: KVCacheEntry | None = None,
         token_prov_cpu: list[list[int]] | None = None,
     ) -> tuple[Any, KVCacheEntry | None, torch.Tensor]:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial(), kv_entry, token_prov
+        del token_prov_cpu  # Canonical provenance is maintained strictly on device tensors
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g, kv_entry, token_prov
 
         past_len = 0 if kv_entry is None else kv_entry.k.shape[-2]
-        self._record_dispatch()
 
-        q_raw = self.q_proj(x, ticket)
-        k_raw = self.k_proj(x, ticket)
-        v_raw = self.v_proj(x, ticket)
+        q_raw = self.q_proj(x_g, ticket)
+        k_raw = self.k_proj(x_g, ticket)
+        v_raw = self.v_proj(x_g, ticket)
         if is_denied(q_raw) or is_denied(k_raw) or is_denied(v_raw):
             return DENIED, kv_entry, token_prov
 
@@ -207,7 +246,19 @@ class GovernedCausalAttention(GovernedModule):
 
         q, k_new = apply_rope(q, k_new, self.rope_cos, self.rope_sin, past_len=past_len)
 
-        allowed_src = self.policy.allowed_source_mask(ticket.capabilities)
+        if isinstance(ticket, TensorTicket):
+            allowed_src_t = torch.zeros_like(ticket.capabilities)
+            for cap_val, src_mask in enumerate(self.policy.source_mask_lookup_table()):
+                if src_mask != 0:
+                    allowed_src_t = torch.where(
+                        ticket.capabilities == cap_val,
+                        torch.full_like(ticket.capabilities, src_mask),
+                        allowed_src_t,
+                    )
+            allowed_src: int | torch.Tensor = allowed_src_t
+        else:
+            allowed_src = self.policy.allowed_source_mask(ticket.capabilities)
+
         cur_quarantined = (token_prov & (~allowed_src)) != 0
         if past_len == 0:
             bos_zero = torch.zeros((bsz, 1), dtype=torch.bool, device=token_prov.device)
@@ -238,14 +289,13 @@ class GovernedCausalAttention(GovernedModule):
             & (~q_mask_all)
         )
 
-        # Anchor j=0 (BOS) strictly when past_len == 0 (pure tensor op for torch.export)
-        pos_idx = torch.arange(s_tot, device=x.device)
+        # Anchor j=0 (BOS) strictly by sequence position 0
+        pos_idx = torch.arange(s_tot, device=x_g.device)
         bos_anchor = (pos_idx == 0).unsqueeze(0)
-        if past_len == 0:
-            kv_visible = kv_visible | bos_anchor
+        kv_visible = kv_visible | bos_anchor
 
         # Causal mask: key_pos <= past_len + query_pos
-        q_pos = past_len + torch.arange(t_cur, device=x.device).unsqueeze(1)  # [T, 1]
+        q_pos = past_len + torch.arange(t_cur, device=x_g.device).unsqueeze(1)  # [T, 1]
         k_pos = pos_idx.unsqueeze(0)  # [1, S]
         causal_ok = (k_pos <= q_pos).unsqueeze(0).unsqueeze(0)  # [1, 1, T, S]
 
@@ -257,7 +307,7 @@ class GovernedCausalAttention(GovernedModule):
 
         scores = torch.matmul(q, k_safe.transpose(-2, -1)) * (1.0 / math.sqrt(self.head_dim))
         scores_f32 = scores.float().masked_fill(~attn_mask, -1e9)
-        attn_weights = F.softmax(scores_f32, dim=-1).to(x.dtype)
+        attn_weights = F.softmax(scores_f32, dim=-1).to(x_g.dtype)
         if self.training and self.dropout > 0.0:
             attn_weights = F.dropout(attn_weights, p=self.dropout, training=True)
 
@@ -268,7 +318,7 @@ class GovernedCausalAttention(GovernedModule):
         if is_denied(out):
             return DENIED, kv_entry, token_prov
 
-        # Propagate attended visible KV provenance onto output token_prov (pure static loop for torch.export)
+        # Single canonical provenance propagation in vectorized tensor ops
         kv_source_prov = k_prov_all | v_prov_all  # [B, S]
         attn_2d = attn_mask[:, 0, :, :]  # [B, T, S]
         out_prov = token_prov
@@ -278,41 +328,17 @@ class GovernedCausalAttention(GovernedModule):
             exposed = (attn_2d & kv_has_bit).any(dim=-1)  # [B, T]
             out_prov = torch.where(exposed, out_prov | bit, out_prov)
         if past_len == 0:
-            non_bos_q = (torch.arange(t_cur, device=x.device) > 0).unsqueeze(0)
+            non_bos_q = (torch.arange(t_cur, device=x_g.device) > 0).unsqueeze(0)
             out_prov = torch.where(non_bos_q, out_prov, torch.zeros_like(out_prov))
 
         new_entry: KVCacheEntry | None = None
         if not torch.compiler.is_compiling():
-            inv_allowed = ~allowed_src
-            if token_prov_cpu is None:
-                cur_cpu = [[0] * t_cur for _ in range(bsz)]
-            else:
-                cur_cpu = token_prov_cpu
-            cur_q_cpu: list[list[bool]] = []
-            for b_i, row in enumerate(cur_cpu):
-                q_row = [((val & inv_allowed) != 0) for val in row]
-                if past_len == 0 and q_row:
-                    q_row[0] = False
-                cur_q_cpu.append(q_row)
-
-            if kv_entry is not None:
-                k_cpu = [kv_entry.k_prov_cpu[b] + cur_cpu[b] for b in range(bsz)]
-                v_cpu = [kv_entry.v_prov_cpu[b] + cur_cpu[b] for b in range(bsz)]
-                q_cpu = [kv_entry.quarantined_cpu[b] + cur_q_cpu[b] for b in range(bsz)]
-            else:
-                k_cpu = [list(r) for r in cur_cpu]
-                v_cpu = [list(r) for r in cur_cpu]
-                q_cpu = cur_q_cpu
-
             new_entry = KVCacheEntry(
                 k=k_all,
                 v=v_all,
                 k_prov=k_prov_all,
                 v_prov=v_prov_all,
                 quarantined=q_mask_all,
-                k_prov_cpu=k_cpu,
-                v_prov_cpu=v_cpu,
-                quarantined_cpu=q_cpu,
             )
 
         return out, new_entry, out_prov

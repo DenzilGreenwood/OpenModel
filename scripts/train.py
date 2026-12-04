@@ -35,6 +35,7 @@ def main() -> None:
     parser.add_argument("--source", choices=["hf", "synthetic"], default="hf")
     parser.add_argument("--public-steps", type=int, default=200)
     parser.add_argument("--expert-steps", type=int, default=50)
+    parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument("--eval-batches", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--grad-accum", type=int, default=1)
@@ -97,6 +98,7 @@ def main() -> None:
         lr_expert=args.lr_expert,
         public_steps=args.public_steps,
         expert_steps_per_domain=args.expert_steps,
+        warmup_steps=args.warmup_steps,
         audit_every=args.audit_every,
         log_every=args.log_every,
         output_dir=args.output_dir,
@@ -121,6 +123,7 @@ def main() -> None:
         lr_by_domain=lr_map,
         weight_decay=train_cfg.weight_decay,
         total_steps_by_domain=total_steps_map,
+        warmup_steps_by_domain={d: max(0, args.warmup_steps) for d in registry.domains},
     )
     trainer = GovernedTrainer(model=model, policy=policy, optimizer=opt, config=train_cfg)
 

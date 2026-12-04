@@ -1,15 +1,161 @@
-"""OM-R001 & OM-R003: Non-eager governed neural primitives and BOS-safe domain experts."""
+"""OM-R001 & OM-R003: Non-eager governed neural primitives, custom export guards, and BOS-safe experts."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from openmodel.governance.authority import DomainRegistry, OP_MASK_REGISTRY, Ticket
-from openmodel.governance.sentinel import DENIED, is_denied
+from openmodel.governance.authority import (
+    BOS_PROVENANCE,
+    COND_OK,
+    DomainRegistry,
+    OP_MASK_REGISTRY,
+    Ticket,
+    TicketAuthority,
+)
+from openmodel.governance.sentinel import DENIED, PolicyViolationError, is_denied
+
+LOSS_CALC_MASK: int = OP_MASK_REGISTRY["loss_calc"]        # 0x42
+BACKWARD_GRAD_MASK: int = OP_MASK_REGISTRY["backward_grad"]  # 0xC2
+
+
+@dataclass(frozen=True)
+class TensorTicket:
+    """Dynamic tensor-backed ticket for torch.export graph dominance & runtime enforcement."""
+
+    valid: torch.Tensor
+    cond_byte: torch.Tensor
+    gov_byte: torch.Tensor
+    capabilities: torch.Tensor
+    active_experts: int = 0
+
+
+@torch.library.custom_op("openmodel::gate_guard", mutates_args=())
+def gate_guard(
+    x: torch.Tensor,
+    valid: torch.Tensor,
+    cond_byte: torch.Tensor,
+    gov_byte: torch.Tensor,
+    capabilities: torch.Tensor,
+    req_mask: int,
+    req_domains_mask: int,
+    op_name: str,
+) -> torch.Tensor:
+    """Runtime-enforced gate node preserved in torch.export FX graphs to dominate governed ops."""
+    ok = (
+        (valid != 0)
+        & (cond_byte == COND_OK)
+        & ((gov_byte & req_mask) == req_mask)
+        & ((capabilities & req_domains_mask) == req_domains_mask)
+    )
+    if not bool(ok.all().item()):
+        raise PolicyViolationError(
+            f"Exported gate_guard denied op={op_name!r} "
+            f"(req_mask={req_mask:#x}, req_domains_mask={req_domains_mask:#x})"
+        )
+    return x.clone()
+
+
+@gate_guard.register_fake
+def _gate_guard_fake(
+    x: torch.Tensor,
+    valid: torch.Tensor,
+    cond_byte: torch.Tensor,
+    gov_byte: torch.Tensor,
+    capabilities: torch.Tensor,
+    req_mask: int,
+    req_domains_mask: int,
+    op_name: str,
+) -> torch.Tensor:
+    return torch.empty_like(x)
+
+
+@torch.library.custom_op("openmodel::bos_prov_guard", mutates_args=())
+def bos_prov_guard(
+    input_ids: torch.Tensor,
+    token_prov: torch.Tensor,
+    past_len: int,
+    valid_bits_mask: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Runtime-enforced BOS anchor and full-sequence provenance validator preserved in torch.export."""
+    if token_prov.dim() != 2 or token_prov.shape != input_ids.shape:
+        raise PolicyViolationError(
+            f"Invalid token_prov shape {tuple(token_prov.shape)} != input_ids {tuple(input_ids.shape)}"
+        )
+    seq_len = input_ids.shape[1]
+    if past_len == 0:
+        bos_ok = True if seq_len == 0 else bool((token_prov[:, 0] == BOS_PROVENANCE).all().item())
+        rest_ok = (
+            True
+            if seq_len <= 1
+            else bool(
+                ((token_prov[:, 1:] != 0) & ((token_prov[:, 1:] & ~valid_bits_mask) == 0)).all().item()
+            )
+        )
+        ok = bos_ok and rest_ok
+    else:
+        ok = bool(((token_prov != 0) & ((token_prov & ~valid_bits_mask) == 0)).all().item())
+    if not ok:
+        raise PolicyViolationError(
+            "Invalid provenance tensor: pos 0 (at past_len=0) must be 0 (<BOS>) and all non-BOS "
+            "positions must carry non-zero registered domain bits"
+        )
+    return input_ids.clone(), token_prov.clone()
+
+
+@bos_prov_guard.register_fake
+def _bos_prov_guard_fake(
+    input_ids: torch.Tensor,
+    token_prov: torch.Tensor,
+    past_len: int,
+    valid_bits_mask: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    return torch.empty_like(input_ids), torch.empty_like(token_prov)
+
+
+def governed_cross_entropy(
+    logits_or_output: Any,
+    targets: torch.Tensor,
+    ticket: Ticket,
+    vocab_size: int | None = None,
+    *,
+    req_domains_mask: int = 0,
+    authority: TicketAuthority | None = None,
+) -> Any:
+    """Gate G_3: Execute loss computation only when inputs are non-DENIED and ticket permits 0x42."""
+    if is_denied(logits_or_output) or not ticket.is_authorized(
+        LOSS_CALC_MASK, req_domains_mask, authority=authority
+    ):
+        return DENIED
+    if hasattr(logits_or_output, "denied") and hasattr(logits_or_output, "logits"):
+        if logits_or_output.denied or logits_or_output.logits is None:
+            return DENIED
+        logits = logits_or_output.logits
+    else:
+        logits = logits_or_output
+
+    v_dim = vocab_size if vocab_size is not None else int(logits.shape[-1])
+    return F.cross_entropy(logits.float().reshape(-1, v_dim), targets.reshape(-1))
+
+
+def governed_backward(
+    loss: Any,
+    ticket: Ticket,
+    *,
+    req_domains_mask: int = 0,
+    authority: TicketAuthority | None = None,
+) -> bool | Any:
+    """Gate G_4: Execute backward pass only when loss is non-DENIED and ticket permits 0xC2."""
+    if is_denied(loss) or not ticket.is_authorized(
+        BACKWARD_GRAD_MASK, req_domains_mask, authority=authority
+    ):
+        return DENIED
+    loss.backward()
+    return True
 
 
 class GovernedModule(nn.Module):
@@ -37,6 +183,10 @@ class GovernedModule(nn.Module):
         self.op_name = op_name
         self.dispatch_count: int = 0
         self.denial_count: int = 0
+        self._authority: TicketAuthority | None = None
+
+    def set_authority(self, authority: TicketAuthority | None) -> None:
+        self._authority = authority
 
     def reset_counters(self) -> None:
         self.dispatch_count = 0
@@ -50,6 +200,31 @@ class GovernedModule(nn.Module):
     def _record_dispatch(self) -> None:
         if not torch.compiler.is_compiling():
             self.dispatch_count += 1
+
+    def _guard_tensor_or_authorize(
+        self, x: Any, ticket: Ticket | TensorTicket
+    ) -> tuple[bool, Any]:
+        """Enforce non-eager Ticket gate in eager mode, or insert dominating `gate_guard` op for TensorTicket."""
+        if is_denied(x):
+            return False, self._record_denial()
+        if isinstance(ticket, TensorTicket):
+            guarded = torch.ops.openmodel.gate_guard(
+                x,
+                ticket.valid,
+                ticket.cond_byte,
+                ticket.gov_byte,
+                ticket.capabilities,
+                int(self.req_mask),
+                int(self.req_domains_mask),
+                self.op_name or type(self).__name__,
+            )
+            return True, guarded
+        if not ticket.is_authorized(
+            self.req_mask, self.req_domains_mask, authority=self._authority
+        ):
+            return False, self._record_denial()
+        self._record_dispatch()
+        return True, x
 
 
 class GovernedLinear(GovernedModule):
@@ -73,11 +248,11 @@ class GovernedLinear(GovernedModule):
         )
         self.proj = nn.Linear(in_features, out_features, bias=bias)
 
-    def forward(self, x: Any, ticket: Ticket) -> Any:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        return self.proj(x)
+    def forward(self, x: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g
+        return self.proj(x_g)
 
 
 class GovernedEmbedding(GovernedModule):
@@ -99,11 +274,11 @@ class GovernedEmbedding(GovernedModule):
         )
         self.emb = nn.Embedding(num_embeddings, embedding_dim)
 
-    def forward(self, input_ids: Any, ticket: Ticket) -> Any:
-        if is_denied(input_ids) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        return self.emb(input_ids)
+    def forward(self, input_ids: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, ids_g = self._guard_tensor_or_authorize(input_ids, ticket)
+        if not ok:
+            return ids_g
+        return self.emb(ids_g)
 
 
 class GovernedRMSNorm(GovernedModule):
@@ -126,13 +301,13 @@ class GovernedRMSNorm(GovernedModule):
         self.eps = eps
         self.weight = nn.Parameter(torch.ones(dim))
 
-    def forward(self, x: Any, ticket: Ticket) -> Any:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        x_f32 = x.float()
+    def forward(self, x: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g
+        x_f32 = x_g.float()
         normed = x_f32 * torch.rsqrt(x_f32.pow(2).mean(dim=-1, keepdim=True) + self.eps)
-        return normed.to(x.dtype) * self.weight
+        return normed.to(x_g.dtype) * self.weight
 
 
 class GovernedResidualAdd(GovernedModule):
@@ -150,11 +325,25 @@ class GovernedResidualAdd(GovernedModule):
             op_name="residual_add",
         )
 
-    def forward(self, a: Any, b: Any, ticket: Ticket) -> Any:
-        if is_denied(a) or is_denied(b) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
+    def forward(self, a: Any, b: Any, ticket: Ticket | TensorTicket) -> Any:
+        if is_denied(b):
             return self._record_denial()
-        self._record_dispatch()
-        return a + b
+        ok, a_g = self._guard_tensor_or_authorize(a, ticket)
+        if not ok:
+            return a_g
+        if isinstance(ticket, TensorTicket):
+            b_g = torch.ops.openmodel.gate_guard(
+                b,
+                ticket.valid,
+                ticket.cond_byte,
+                ticket.gov_byte,
+                ticket.capabilities,
+                int(self.req_mask),
+                int(self.req_domains_mask),
+                self.op_name or type(self).__name__,
+            )
+            return a_g + b_g
+        return a_g + b
 
 
 class GovernedSwiGLU(GovernedModule):
@@ -203,14 +392,14 @@ class GovernedSwiGLU(GovernedModule):
             op_name=op_name,
         )
 
-    def forward(self, x: Any, ticket: Ticket) -> Any:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        gate = self.w_gate(x, ticket)
+    def forward(self, x: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g
+        gate = self.w_gate(x_g, ticket)
         if is_denied(gate):
             return DENIED
-        up = self.w_up(x, ticket)
+        up = self.w_up(x_g, ticket)
         if is_denied(up):
             return DENIED
         hidden = F.silu(gate) * up
@@ -238,11 +427,11 @@ class GovernedLMHead(GovernedModule):
     def weight(self) -> torch.Tensor:
         return self._weight_ref[0].emb.weight
 
-    def forward(self, x: Any, ticket: Ticket) -> Any:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        return F.linear(x, self._weight_ref[0].emb.weight)
+    def forward(self, x: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g
+        return F.linear(x_g, self._weight_ref[0].emb.weight)
 
 
 class _DomainExpertBranch(GovernedModule):
@@ -266,11 +455,11 @@ class _DomainExpertBranch(GovernedModule):
         )
         self.res_scale = nn.Parameter(torch.full((1,), 0.1))
 
-    def forward(self, x: Any, ticket: Ticket) -> Any:
-        if is_denied(x) or not ticket.is_authorized(self.req_mask, self.req_domains_mask):
-            return self._record_denial()
-        self._record_dispatch()
-        out = self.ffn(x, ticket)
+    def forward(self, x: Any, ticket: Ticket | TensorTicket) -> Any:
+        ok, x_g = self._guard_tensor_or_authorize(x, ticket)
+        if not ok:
+            return x_g
+        out = self.ffn(x_g, ticket)
         if is_denied(out):
             return DENIED
         return out * self.res_scale.to(out.dtype)
@@ -297,7 +486,7 @@ class GovernedDomainMoE(nn.Module):
     def forward(
         self,
         x: Any,
-        ticket: Ticket,
+        ticket: Ticket | TensorTicket,
         current_prov: torch.Tensor,
         non_bos_mask: torch.Tensor,
     ) -> tuple[Any, torch.Tensor]:
@@ -317,16 +506,19 @@ class GovernedDomainMoE(nn.Module):
                 continue
 
             expert: _DomainExpertBranch = self.experts[dom]  # type: ignore[assignment]
-            # Denied expert branch: d ∈ R(τ) with G_{E_d}(τ) = 0 -> yield ⊥_policy immediately
-            if not ticket.is_authorized(expert.req_mask, expert.req_domains_mask):
-                expert._record_denial()
-                return DENIED, current_prov
+            if not isinstance(ticket, TensorTicket):
+                # Denied expert branch: d ∈ R(τ) with G_{E_d}(τ) = 0 -> yield ⊥_policy immediately
+                if not ticket.is_authorized(
+                    expert.req_mask, expert.req_domains_mask, authority=expert._authority
+                ):
+                    expert._record_denial()
+                    return DENIED, current_prov
 
             expert_out = expert(x, ticket)
             if is_denied(expert_out):
                 return DENIED, current_prov
 
-            # Skip expert contribution at <BOS> (λ = 0) so <BOS> K/V never depends on Θ_{R_d}
+            # Skip expert contribution at <BOS> (pos 0) so <BOS> K/V never depends on Θ_{R_d}
             expert_out = torch.where(mask_3d, expert_out, torch.zeros_like(expert_out))
             delta = expert_out if delta is None else (delta + expert_out)
             out_prov = torch.where(non_bos_mask, out_prov | dom_bit, out_prov)

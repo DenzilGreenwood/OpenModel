@@ -34,7 +34,11 @@ from openmodel.data.tokenizer import OpenModelTokenizer, train_public_tokenizer
 from openmodel.evidence.ledger import append_to_local_ledger, verify_ledger_chain
 from openmodel.evidence.report import render_comparison_markdown
 from openmodel.governance.authority import DomainRegistry, Ticket
-from openmodel.governance.optimizer import GovernedAdamW, partition_model_state
+from openmodel.governance.optimizer import (
+    GovernedAdamW,
+    WarmupCosineScheduler,
+    partition_model_state,
+)
 from openmodel.governance.policy import default_openmodel_policy
 from openmodel.governance.verification import audit_all_ticket_configurations
 from openmodel.model.baseline import UngovernedBaselineSLM, copy_governed_weights_to_baseline
@@ -241,6 +245,7 @@ def main() -> None:
     parser.add_argument("--tokenizer-path", type=str, default="artifacts/tokenizer/openmodel_bpe.json")
     parser.add_argument("--public-steps", type=int, default=100)
     parser.add_argument("--expert-steps", type=int, default=60)
+    parser.add_argument("--warmup-steps", type=int, default=0)
     parser.add_argument("--eval-batches", type=int, default=4)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--grad-accum", type=int, default=1)
@@ -382,10 +387,11 @@ def main() -> None:
     base_opt = torch.optim.AdamW(
         base_model.parameters(), lr=args.lr_public, betas=(0.9, 0.95), weight_decay=0.01
     )
-    base_sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+    base_sched = WarmupCosineScheduler(
         base_opt,
-        T_max=max(1, args.public_steps + args.expert_steps * 3),
-        eta_min=args.lr_public * 0.1,
+        total_steps=max(1, args.public_steps),
+        warmup_steps=max(0, args.warmup_steps),
+        min_lr_ratio=0.1,
     )
 
     if dev.type == "cuda":
@@ -422,11 +428,18 @@ def main() -> None:
         base_c_pub_before, c_tgt, c_suffix_start, c_suffix_len
     )
 
-    # Baseline Stage 2: Medical (with canary), Financial, Legal (no isolation)
-    for g in base_opt.param_groups:
-        g["lr"] = args.lr_expert
+    # Baseline Stage 2: Medical (with canary), Financial, Legal (no isolation, matched per-stage LR schedule)
     base_model.train()
     for dom in registry.restricted_domains:
+        for g in base_opt.param_groups:
+            g["lr"] = args.lr_expert
+            g["initial_lr"] = args.lr_expert
+        base_sched = WarmupCosineScheduler(
+            base_opt,
+            total_steps=max(1, args.expert_steps),
+            warmup_steps=max(0, args.warmup_steps),
+            min_lr_ratio=0.1,
+        )
         dom_list = train_batches[dom]
         for step_idx in range(args.expert_steps):
             for micro in range(grad_accum):
@@ -509,6 +522,7 @@ def main() -> None:
             "public": max(1, args.public_steps),
             **{d: max(1, args.expert_steps) for d in registry.restricted_domains},
         },
+        warmup_steps_by_domain={d: max(0, args.warmup_steps) for d in registry.domains},
     )
 
     if dev.type == "cuda":

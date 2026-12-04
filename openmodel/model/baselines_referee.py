@@ -1,4 +1,5 @@
-"""Referee comparison baselines: Arm E (Frozen + App-Layer RBAC Wrapper) & Tiwari et al. (2024) Modular IFC."""
+"""Referee comparison baselines: Arm E (Frozen + App-Layer RBAC Wrapper) & a simplified
+architectural reimplementation inspired by Tiwari et al. (USENIX Security 2024) Modular IFC."""
 
 from __future__ import annotations
 
@@ -90,11 +91,20 @@ class FrozenAppLayerWrapper:
     """Arm E baseline: requires_grad=False parameter freeze + outer Python RBAC + KV lifecycle wrapper.
 
     Supports two downgrade modes:
-    - Arm E1 (`strict_cache_flush=False`): drops active experts on downgrade while retaining KV cache
-      (demonstrating leakage across retained medical KV / <BOS> states).
-    - Arm E2 (`strict_cache_flush=True`): drops entire KV cache and re-prefills the public prefix on
-      downgrade (achieves 0.0 leakage at O(L_pub) re-prefill cost; still lacks exported-IR graph gates,
-      <BOS> exclusion, and Tier 1/2/3 OM-R005 freeze auditing).
+    - Arm E1 (`strict_cache_flush=False`): deliberate strawman negative control that disables active
+      experts on downgrade while retaining cached KV entries (illustrating leakage via retained KV /
+      `<BOS>` states).
+    - Arm E2 (`strict_cache_flush=True`): conventional production-style design that drops the KV cache
+      and re-prefills the public prefix on downgrade, matching OpenModel (`0.0` leakage) on separable
+      prefix downgrades at `O(L_pub)` re-prefill cost.
+
+    Capabilities OpenModel retains beyond Arm E2:
+    1. Per-key provenance masking inside interleaved/mixed contexts (an outer wrapper can only coarsely
+       refuse the entire request or flush/strip segments, whereas `GovernedCausalAttention` masks
+       disallowed keys position-by-position in-place).
+    2. Static `torch.export` FX dataflow dominance and op-mask verification (`OM-R003`).
+    3. `<BOS>` expert-weight exclusion (`OM-R004`).
+    4. Tier 1/2/3 metadata + cryptographic Merkle compartment freeze auditing (`OM-R005`).
     """
 
     def __init__(self, base_model: UngovernedBaselineSLM, registry: DomainRegistry) -> None:
@@ -187,16 +197,19 @@ class FrozenAppLayerWrapper:
 
 
 class TiwariModularIFCSLM(nn.Module):
-    """Modular IFC transformer baseline following Tiwari et al. (USENIX Security 2024).
+    """Simplified architectural reimplementation inspired by the modular IFC description in
+    Tiwari et al. (USENIX Security 2024) — NOT official upstream author code.
 
-    Properties matched to literature precedent:
+    Modeled architectural properties:
     - Frozen shared backbone (`public`) + isolated per-domain residual experts trained strictly on
       compartment-labeled corpora (producing 0.0 public parameter drift).
     - Request-level lattice clearance routing (`active_experts` enabled iff request clearance
-      dominates domain level), WITHOUT OpenModel's <BOS> weight exclusion (`non_bos_mask`),
-      per-operation `GovBit` masks, token-level KV quarantine on mid-sequence downgrade,
-      `torch.export` op-mask audits (`OM-R003`), or tiered Merkle verification (`OM-R005`).
+      dominates domain level), WITHOUT OpenModel's `<BOS>` weight exclusion (`non_bos_mask`),
+    - No per-operation `GovBit` masks, token-level KV quarantine on mid-sequence downgrade,
+      `torch.export` FX dominance/op-mask audits (`OM-R003`), or tiered Merkle verification (`OM-R005`).
     """
+
+    IMPLEMENTATION_NOTE: str = "simplified_reimplementation_from_paper_description"
 
     def __init__(self, config: ModelConfig, registry: DomainRegistry) -> None:
         super().__init__()
@@ -238,3 +251,6 @@ def copy_governed_weights_to_tiwari(
     gov_model: OpenModelSLM, tiwari_model: TiwariModularIFCSLM
 ) -> None:
     copy_governed_weights_to_baseline(gov_model, tiwari_model.backbone)
+
+
+SimplifiedTiwariModularIFCSLM = TiwariModularIFCSLM

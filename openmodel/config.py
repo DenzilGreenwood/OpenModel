@@ -143,6 +143,7 @@ class TrainingConfig:
     grad_clip: float = 1.0
     public_steps: int = 200
     expert_steps_per_domain: int = 50
+    warmup_steps: int = 0
     audit_every: int = 25
     output_dir: str = "checkpoints/openmodel-35m"
     seed: int = 42

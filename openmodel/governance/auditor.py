@@ -44,53 +44,87 @@ def _sha256_node(left_hex: str, right_hex: str) -> str:
     return h.hexdigest()
 
 
+def _sha256_root(tree_root_hex: str, leaf_count: int) -> str:
+    h = hashlib.sha256()
+    h.update(b"\x02")
+    h.update(f"{leaf_count}:".encode("utf-8"))
+    h.update(bytes.fromhex(tree_root_hex))
+    return h.hexdigest()
+
+
+class MerkleProof(list[tuple[str, bool]]):
+    """RFC 6962 inclusion path (`list[(sibling_hex, sibling_is_left)]`) carrying `leaf_count`."""
+
+    def __init__(self, steps: list[tuple[str, bool]], leaf_count: int) -> None:
+        super().__init__(steps)
+        self.leaf_count = int(leaf_count)
+
+
 def compute_merkle_root(leaf_digests: list[str]) -> str:
-    """Compute domain-separated SHA-256 Merkle root over a flat list of leaf hex digests."""
+    """Compute RFC 6962 domain-separated SHA-256 Merkle root with leaf-count binding (`0x02`).
+
+    Odd levels promote the lone trailing node rather than duplicating it, and the finalized root
+    binds `len(leaf_digests)` so `[a, b, c]` and `[a, b, c, c]` never collide.
+    """
     if not leaf_digests:
-        return hashlib.sha256(b"\x00<empty_compartment>").hexdigest()
+        return hashlib.sha256(b"\x020:<empty_compartment>").hexdigest()
     level = list(leaf_digests)
     while len(level) > 1:
-        if len(level) % 2 == 1:
-            level.append(level[-1])
         next_level: list[str] = []
-        for i in range(0, len(level), 2):
+        pair_end = len(level) - (len(level) % 2)
+        for i in range(0, pair_end, 2):
             next_level.append(_sha256_node(level[i], level[i + 1]))
+        if len(level) % 2 == 1:
+            next_level.append(level[-1])
         level = next_level
-    return level[0]
+    return _sha256_root(level[0], len(leaf_digests))
 
 
-def merkle_inclusion_proof(leaf_digests: list[str], index: int) -> list[tuple[str, bool]]:
-    """Return list of (sibling_hex, sibling_is_left) pairs authenticating leaf `index`."""
-    if index < 0 or index >= len(leaf_digests):
-        raise IndexError(f"Leaf index {index} out of range [0, {len(leaf_digests)})")
-    proof: list[tuple[str, bool]] = []
+def merkle_inclusion_proof(leaf_digests: list[str], index: int) -> MerkleProof:
+    """Return RFC 6962 inclusion proof (`MerkleProof`) authenticating leaf `index`."""
+    n_leaves = len(leaf_digests)
+    if index < 0 or index >= n_leaves:
+        raise IndexError(f"Leaf index {index} out of range [0, {n_leaves})")
+    steps: list[tuple[str, bool]] = []
     level = list(leaf_digests)
     idx = index
     while len(level) > 1:
+        is_odd_tail = (len(level) % 2 == 1) and (idx == len(level) - 1)
+        if not is_odd_tail:
+            if idx % 2 == 0:
+                steps.append((level[idx + 1], False))
+            else:
+                steps.append((level[idx - 1], True))
+        pair_end = len(level) - (len(level) % 2)
+        next_level = [_sha256_node(level[i], level[i + 1]) for i in range(0, pair_end, 2)]
         if len(level) % 2 == 1:
-            level.append(level[-1])
-        if idx % 2 == 0:
-            proof.append((level[idx + 1], False))
-        else:
-            proof.append((level[idx - 1], True))
-        level = [_sha256_node(level[i], level[i + 1]) for i in range(0, len(level), 2)]
-        idx //= 2
-    return proof
+            next_level.append(level[-1])
+        idx = (len(next_level) - 1) if is_odd_tail else (idx // 2)
+        level = next_level
+    return MerkleProof(steps, leaf_count=n_leaves)
 
 
 def verify_merkle_inclusion_proof(
     leaf_hex: str,
     proof: list[tuple[str, bool]],
     expected_root_hex: str,
+    leaf_count: int | None = None,
 ) -> bool:
-    """Verify a leaf digest + inclusion path against `expected_root_hex`."""
+    """Verify a leaf digest + RFC 6962 inclusion path + leaf count against `expected_root_hex`."""
+    eff_count = leaf_count if leaf_count is not None else getattr(proof, "leaf_count", None)
+    if eff_count is None:
+        raise ValueError(
+            "leaf_count is required when verifying a plain list proof without MerkleProof metadata"
+        )
+    if eff_count <= 0:
+        return False
     cur = leaf_hex
     for sibling_hex, sibling_is_left in proof:
         if sibling_is_left:
             cur = _sha256_node(sibling_hex, cur)
         else:
             cur = _sha256_node(cur, sibling_hex)
-    return cur == expected_root_hex
+    return _sha256_root(cur, int(eff_count)) == expected_root_hex
 
 
 def calibrate_shard_mb(
@@ -109,12 +143,37 @@ def calibrate_shard_mb(
 
 @dataclass(frozen=True)
 class TensorSegment:
-    """Contiguous byte range within a compartment tensor packed into one fixed-size shard."""
+    """Contiguous byte range within a compartment tensor packed into one fixed-size shard.
+
+    Optimizer state tensors are resolved dynamically via `(opt_ref, param_ref, state_key)` at
+    copy/hash time so `offload_optimizer_state` and `reload_optimizer_state` never leave stale
+    tensor references or pin old GPU allocations alive.
+    """
 
     label: str
-    tensor_ref: torch.Tensor
     byte_offset: int
     byte_length: int
+    tensor_ref: torch.Tensor | None = None
+    opt_ref: torch.optim.Optimizer | None = None
+    param_ref: torch.Tensor | None = None
+    state_key: str | None = None
+
+    def resolve_tensor(self) -> torch.Tensor:
+        if self.opt_ref is not None and self.param_ref is not None and self.state_key is not None:
+            st = self.opt_ref.state.get(self.param_ref)
+            if st is None or self.state_key not in st:
+                raise RuntimeError(
+                    f"Optimizer state tensor '{self.state_key}' missing at audit time for '{self.label}'"
+                )
+            val = st[self.state_key]
+            if not isinstance(val, torch.Tensor):
+                raise RuntimeError(
+                    f"Optimizer state '{self.state_key}' for '{self.label}' is not a Tensor"
+                )
+            return val.detach()
+        if self.tensor_ref is None:
+            raise RuntimeError(f"TensorSegment '{self.label}' has no resolvable tensor")
+        return self.tensor_ref
 
 
 @dataclass(frozen=True)
@@ -127,15 +186,17 @@ class CompartmentShard:
     total_bytes: int
 
 
-def _iter_compartment_tensors(
+def _iter_compartment_tensor_specs(
     partition: GroupPartition,
     optimizer: torch.optim.Optimizer | None = None,
-) -> list[tuple[str, torch.Tensor]]:
-    tensors: list[tuple[str, torch.Tensor]] = []
+) -> list[tuple[str, torch.Tensor, torch.optim.Optimizer | None, torch.Tensor | None, str | None]]:
+    specs: list[
+        tuple[str, torch.Tensor, torch.optim.Optimizer | None, torch.Tensor | None, str | None]
+    ] = []
     for i, p in enumerate(partition.params):
-        tensors.append((f"param_{i}", p))
+        specs.append((f"param_{i}", p.detach(), None, None, None))
     for i, b in enumerate(partition.buffers):
-        tensors.append((f"buffer_{i}", b))
+        specs.append((f"buffer_{i}", b.detach(), None, None, None))
     if optimizer is not None:
         for i, p in enumerate(partition.params):
             st = optimizer.state.get(p)
@@ -144,8 +205,8 @@ def _iter_compartment_tensors(
             for k in sorted(st.keys()):
                 v = st[k]
                 if isinstance(v, torch.Tensor) and k != "step":
-                    tensors.append((f"opt_{i}_{k}", v))
-    return tensors
+                    specs.append((f"opt_{i}_{k}", v.detach(), optimizer, p, k))
+    return specs
 
 
 def build_compartment_shards(
@@ -156,7 +217,7 @@ def build_compartment_shards(
 ) -> tuple[list[CompartmentShard], int]:
     """Partition Z_delta into flat fixed-budget shards (<= shard_bytes each)."""
     budget = max(4096, int(shard_bytes))
-    raw_tensors = _iter_compartment_tensors(partition, optimizer=optimizer)
+    raw_specs = _iter_compartment_tensor_specs(partition, optimizer=optimizer)
 
     shards: list[CompartmentShard] = []
     cur_segs: list[TensorSegment] = []
@@ -177,8 +238,7 @@ def build_compartment_shards(
             cur_segs = []
             cur_bytes = 0
 
-    for label, t in raw_tensors:
-        t_det = t.detach()
+    for label, t_det, opt_ref, param_ref, state_key in raw_specs:
         t_bytes = int(t_det.numel()) * int(t_det.element_size())
         if t_bytes == 0:
             continue
@@ -193,9 +253,12 @@ def build_compartment_shards(
             cur_segs.append(
                 TensorSegment(
                     label=label,
-                    tensor_ref=t_det,
                     byte_offset=pos,
                     byte_length=take,
+                    tensor_ref=None if opt_ref is not None else t_det,
+                    opt_ref=opt_ref,
+                    param_ref=param_ref,
+                    state_key=state_key,
                 )
             )
             cur_bytes += take
@@ -221,7 +284,8 @@ def _copy_shard_to_staging(
     has_cuda = False
     use_stream = stream is not None and torch.cuda.is_available()
     for seg in shard.segments:
-        t_flat = seg.tensor_ref.reshape(-1)
+        live_t = seg.resolve_tensor()
+        t_flat = live_t.reshape(-1)
         if not t_flat.is_contiguous():
             t_flat = t_flat.contiguous()
         byte_view = t_flat.view(torch.uint8)[seg.byte_offset : seg.byte_offset + seg.byte_length]
@@ -231,7 +295,9 @@ def _copy_shard_to_staging(
                 with torch.cuda.stream(stream):
                     staging_buf[pos : pos + seg.byte_length].copy_(byte_view, non_blocking=True)
             else:
-                staging_buf[pos : pos + seg.byte_length].copy_(byte_view, non_blocking=staging_buf.is_pinned())
+                staging_buf[pos : pos + seg.byte_length].copy_(
+                    byte_view, non_blocking=staging_buf.is_pinned()
+                )
         else:
             staging_buf[pos : pos + seg.byte_length].copy_(byte_view)
         pos += seg.byte_length
@@ -260,8 +326,8 @@ class PinnedParallelHasher:
 
     def hash_shard_sync(self, shard: CompartmentShard, slot: int = 0) -> str:
         buf = self._buffers[slot % len(self._buffers)]
-        _copy_shard_to_staging(shard, buf, stream=None)
-        if any(seg.tensor_ref.is_cuda for seg in shard.segments):
+        has_cuda = _copy_shard_to_staging(shard, buf, stream=None)
+        if has_cuda:
             torch.cuda.synchronize()
         view = memoryview(buf[: shard.total_bytes].numpy())
         return _sha256_leaf(shard.domain, shard.index, shard.total_bytes, view)
@@ -525,7 +591,7 @@ class TieredFreezeAuditor:
             self._consume_future(self._inflight[slot])  # type: ignore[arg-type]
             self._inflight[slot] = None
 
-        has_cuda_seg = any(seg.tensor_ref.is_cuda for seg in sh.segments)
+        has_cuda_seg = any(seg.resolve_tensor().is_cuda for seg in sh.segments)
         if has_cuda_seg:
             self._copy_stream.wait_stream(torch.cuda.current_stream())
         _copy_shard_to_staging(sh, self._async_bufs[slot], stream=self._copy_stream if has_cuda_seg else None)

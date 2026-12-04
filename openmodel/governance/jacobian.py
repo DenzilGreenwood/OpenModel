@@ -37,12 +37,16 @@ def _run_governed_blocks_from_embeds(
     embeds: torch.Tensor,
     ticket: Ticket,
     prov_dev: torch.Tensor,
-    prov_cpu: list[list[int]],
+    prov_cpu: list[list[int]] | None = None,
     kv_cache: GovernedKVCache | None = None,
 ) -> torch.Tensor:
+    del prov_cpu
     x = embeds
     cur_prov = prov_dev
-    non_bos_mask = prov_dev != 0
+    bsz, seq_len = prov_dev.shape
+    past_len = 0 if kv_cache is None else kv_cache.seq_len
+    seq_positions = past_len + torch.arange(seq_len, device=prov_dev.device)
+    non_bos_mask = (seq_positions > 0).unsqueeze(0).expand(bsz, seq_len)
     for idx, block in enumerate(model.blocks):
         layer_kv = None if kv_cache is None else kv_cache.entries[idx]
         x, new_kv, cur_prov = block(
@@ -51,7 +55,6 @@ def _run_governed_blocks_from_embeds(
             token_prov=cur_prov,
             non_bos_mask=non_bos_mask,
             kv_entry=layer_kv,
-            token_prov_cpu=prov_cpu,
         )
         if kv_cache is not None:
             kv_cache.entries[idx] = new_kv

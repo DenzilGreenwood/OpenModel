@@ -13,10 +13,18 @@ from openmodel.governance.authority import (
     OP_MASK_REGISTRY,
     TRAIN_MASK,
     Ticket,
+    TicketAuthority,
 )
-from openmodel.governance.optimizer import GovernedAdamW, GroupPartition, partition_model_state
+from openmodel.governance.optimizer import (
+    GovernedAdamW,
+    GroupPartition,
+    WarmupCosineScheduler,
+    partition_model_state,
+)
 from openmodel.governance.policy import GovernancePolicy, default_openmodel_policy, warshall_closure
 from openmodel.governance.primitives import (
+    BACKWARD_GRAD_MASK,
+    LOSS_CALC_MASK,
     GovernedDomainMoE,
     GovernedEmbedding,
     GovernedLMHead,
@@ -25,6 +33,9 @@ from openmodel.governance.primitives import (
     GovernedRMSNorm,
     GovernedResidualAdd,
     GovernedSwiGLU,
+    TensorTicket,
+    governed_backward,
+    governed_cross_entropy,
 )
 from openmodel.governance.sentinel import DENIED, PolicyViolationError, is_denied
 from openmodel.governance.verification import (
@@ -36,6 +47,7 @@ from openmodel.governance.verification import (
 )
 
 __all__ = [
+    "BACKWARD_GRAD_MASK",
     "BOS_PROVENANCE",
     "COND_OK",
     "CondBit",
@@ -61,14 +73,20 @@ __all__ = [
     "INFERENCE_EXPERT_MASK",
     "INFERENCE_PUBLIC_MASK",
     "KVCacheEntry",
+    "LOSS_CALC_MASK",
     "MultiConfigGraphAuditReport",
     "OP_MASK_REGISTRY",
     "PolicyViolationError",
     "TRAIN_MASK",
+    "TensorTicket",
     "Ticket",
+    "TicketAuthority",
+    "WarmupCosineScheduler",
     "audit_all_ticket_configurations",
     "audit_static_graph",
     "default_openmodel_policy",
+    "governed_backward",
+    "governed_cross_entropy",
     "is_denied",
     "partition_model_state",
     "warshall_closure",

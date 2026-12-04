@@ -4,14 +4,80 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import math
 from typing import Any
 
 import torch
 import torch.nn as nn
 
-from openmodel.governance.authority import DomainRegistry, OP_MASK_REGISTRY, Ticket
+from openmodel.governance.authority import (
+    DomainRegistry,
+    OP_MASK_REGISTRY,
+    Ticket,
+    TicketAuthority,
+)
 from openmodel.governance.policy import GovernancePolicy
 from openmodel.governance.primitives import GovernedModule
+
+
+class WarmupCosineScheduler(torch.optim.lr_scheduler.LRScheduler):
+    """Per-compartment linear-warmup + cosine-annealing LR scheduler."""
+
+    def __init__(
+        self,
+        optimizer: torch.optim.Optimizer,
+        total_steps: int,
+        warmup_steps: int = 0,
+        min_lr_ratio: float = 0.1,
+        last_epoch: int = -1,
+    ) -> None:
+        self.total_steps = max(1, int(total_steps))
+        self.warmup_steps = max(0, int(warmup_steps))
+        self.min_lr_ratio = float(min_lr_ratio)
+        super().__init__(optimizer, last_epoch=last_epoch)
+
+    def _scale_at(self, epoch: int) -> float:
+        if self.warmup_steps > 0 and epoch < self.warmup_steps:
+            return float(epoch + 1) / float(self.warmup_steps + 1)
+        decay_steps = max(1, self.total_steps - self.warmup_steps)
+        progress = min(1.0, max(0.0, float(epoch - self.warmup_steps) / float(decay_steps)))
+        return self.min_lr_ratio + 0.5 * (1.0 - self.min_lr_ratio) * (
+            1.0 + math.cos(math.pi * progress)
+        )
+
+    def get_lr(self) -> list[float]:
+        scale = self._scale_at(self.last_epoch)
+        return [base_lr * scale for base_lr in self.base_lrs]
+
+    def configure_stage(self, total_steps: int, warmup_steps: int = 0) -> None:
+        """Bind actual stage step count and warmup before stepping (`last_epoch == 0`)."""
+        self.total_steps = max(1, int(total_steps))
+        self.warmup_steps = max(0, int(warmup_steps))
+        if self.last_epoch == 0:
+            lrs = self.get_lr()
+            for group, lr in zip(self.optimizer.param_groups, lrs):
+                group["lr"] = lr
+            self._last_lr = lrs
+
+    def state_dict(self) -> dict[str, Any]:
+        sd = super().state_dict()
+        sd["total_steps"] = self.total_steps
+        sd["warmup_steps"] = self.warmup_steps
+        sd["min_lr_ratio"] = self.min_lr_ratio
+        return sd
+
+    def load_state_dict(self, state_dict: dict[str, Any]) -> None:
+        sd = dict(state_dict)
+        if "total_steps" in sd:
+            self.total_steps = int(sd.pop("total_steps"))
+        elif "T_max" in sd:
+            self.total_steps = max(1, int(sd.pop("T_max")))
+        if "warmup_steps" in sd:
+            self.warmup_steps = int(sd.pop("warmup_steps"))
+        if "min_lr_ratio" in sd:
+            self.min_lr_ratio = float(sd.pop("min_lr_ratio"))
+        sd.pop("eta_min", None)
+        super().load_state_dict(sd)
 
 
 @dataclass
@@ -123,17 +189,23 @@ class GovernedAdamW:
         betas: tuple[float, float] = (0.9, 0.95),
         eps: float = 1e-8,
         total_steps_by_domain: dict[str, int] | None = None,
+        warmup_steps_by_domain: dict[str, int] | None = None,
+        authority: TicketAuthority | None = None,
     ) -> None:
         self.model = model
         self.policy = policy
         self.registry = policy.registry
+        self.authority = authority
         self.partitions = partition_model_state(model, self.registry)
 
         lr_map = lr_by_domain or {}
         steps_map = total_steps_by_domain or {}
+        warmup_map = warmup_steps_by_domain or {}
+        self._explicit_total_steps: frozenset[str] = frozenset(steps_map.keys())
+        self._explicit_warmup_steps: frozenset[str] = frozenset(warmup_map.keys())
 
         self.optimizers: dict[str, torch.optim.AdamW] = {}
-        self.schedulers: dict[str, torch.optim.lr_scheduler.CosineAnnealingLR] = {}
+        self.schedulers: dict[str, WarmupCosineScheduler] = {}
 
         for dom, part in self.partitions.items():
             lr = lr_map.get(dom, 3e-4 if dom == "public" else 2e-4)
@@ -146,11 +218,26 @@ class GovernedAdamW:
                     weight_decay=weight_decay,
                 )
                 t_max = max(1, int(steps_map.get(dom, 1000)))
-                sched = torch.optim.lr_scheduler.CosineAnnealingLR(
-                    opt, T_max=t_max, eta_min=lr * 0.1
+                w_steps = max(0, int(warmup_map.get(dom, 0)))
+                sched = WarmupCosineScheduler(
+                    opt, total_steps=t_max, warmup_steps=w_steps, min_lr_ratio=0.1
                 )
                 self.optimizers[dom] = opt
                 self.schedulers[dom] = sched
+
+    def set_authority(self, authority: TicketAuthority | None) -> None:
+        self.authority = authority
+
+    def configure_domain_schedule_if_default(
+        self, domain: str, total_steps: int, warmup_steps: int = 0
+    ) -> None:
+        """Configure stage-accurate `total_steps` and `warmup_steps` when caller used defaults."""
+        sched = self.schedulers.get(domain)
+        if sched is None or sched.last_epoch != 0:
+            return
+        eff_total = sched.total_steps if domain in self._explicit_total_steps else max(1, int(total_steps))
+        eff_warm = sched.warmup_steps if domain in self._explicit_warmup_steps else max(0, int(warmup_steps))
+        sched.configure_stage(total_steps=eff_total, warmup_steps=eff_warm)
 
     def zero_grad(self) -> None:
         for opt in self.optimizers.values():
@@ -211,6 +298,8 @@ class GovernedAdamW:
         part = self.partitions.get(domain)
         if opt is None or part is None:
             return 0
+        if getattr(self, "_auditor", None) is not None:
+            self._auditor.flush_async()
         target = torch.device(device)
         moved_bytes = 0
         for p in part.params:
@@ -231,6 +320,8 @@ class GovernedAdamW:
         part = self.partitions.get(domain)
         if opt is None or part is None:
             return 0
+        if getattr(self, "_auditor", None) is not None:
+            self._auditor.flush_async()
         moved_bytes = 0
         for p in part.params:
             st = opt.state.get(p)
@@ -298,7 +389,9 @@ class GovernedAdamW:
     ) -> dict[str, bool]:
         """Update only groups δ where G_5(τ) ∧ Ω[batch_domain, δ] == 1; freeze all others."""
         req_mask = OP_MASK_REGISTRY["optimizer_learn"]  # 0xC2 (B7 | B6 | B1)
-        gate_g5_ok = ticket.is_authorized(req_mask, self.registry.bit(batch_domain))
+        gate_g5_ok = ticket.is_authorized(
+            req_mask, self.registry.bit(batch_domain), authority=self.authority
+        )
 
         update_flags: dict[str, bool] = {}
         frozen_digests_before: dict[str, str] = {}

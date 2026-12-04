@@ -12,7 +12,12 @@ import torch
 
 from openmodel.data.registry import DEFAULT_DOMAIN_SPECS, DomainDatasetSpec, iter_hf_domain_texts
 from openmodel.data.tokenizer import BOS_ID, OpenModelTokenizer
-from openmodel.governance.authority import DomainRegistry, OP_MASK_REGISTRY, Ticket
+from openmodel.governance.authority import (
+    DomainRegistry,
+    OP_MASK_REGISTRY,
+    Ticket,
+    TicketAuthority,
+)
 from openmodel.governance.sentinel import DENIED
 
 
@@ -184,6 +189,7 @@ class GovernedDataIngestor:
         val_mod: int = 20,
         cache_dir: str | Path | None = None,
         cache_max_docs: int | None = None,
+        authority: TicketAuthority | None = None,
     ) -> None:
         if seq_len < 4:
             raise ValueError("seq_len must be >= 4")
@@ -199,6 +205,7 @@ class GovernedDataIngestor:
         self.val_mod = val_mod
         self.cache_dir = Path(cache_dir) if cache_dir is not None else None
         self.cache_max_docs = cache_max_docs
+        self.authority = authority
 
     def prepare_domain_cache(self, domain: str, max_docs: int | None = None) -> tuple[Path, str, int]:
         """Materialize a compartment's raw documents once to local JSONL for high-speed SSD reads."""
@@ -264,10 +271,12 @@ class GovernedDataIngestor:
         manifest: DatasetManifest | None = None,
         split_role: str = "all",
         repeat_train: bool = False,
+        authority: TicketAuthority | None = None,
     ) -> Any:
         """Check Gate G_1 (0x06 + domain bit) before opening stream; return DENIED if unauthorized."""
         dom_bit = self.registry.bit(domain)
-        if not ticket.is_authorized(OP_MASK_REGISTRY["data_ingest"], dom_bit):
+        eff_auth = authority if authority is not None else self.authority
+        if not ticket.is_authorized(OP_MASK_REGISTRY["data_ingest"], dom_bit, authority=eff_auth):
             return DENIED
 
         allow_repeat = bool(repeat_train and split_role in ("train", "train_3way"))

@@ -12,13 +12,13 @@ from typing import Any, Iterable
 
 from safetensors.torch import load_file as load_safetensors, save_file as save_safetensors
 import torch
-import torch.nn.functional as F
 
 from openmodel.config import ModelConfig, TrainingConfig
 from openmodel.data.governed_loader import DatasetManifest, GovernedDataIngestor
-from openmodel.governance.authority import OP_MASK_REGISTRY, Ticket
+from openmodel.governance.authority import OP_MASK_REGISTRY, Ticket, TicketAuthority
 from openmodel.governance.optimizer import GovernedAdamW, partition_model_state
 from openmodel.governance.policy import GovernancePolicy
+from openmodel.governance.primitives import governed_backward, governed_cross_entropy
 from openmodel.governance.sentinel import PolicyViolationError, is_denied
 from openmodel.governance.verification import GraphAuditReport, MultiConfigGraphAuditReport
 from openmodel.model.slm import OpenModelSLM
@@ -51,12 +51,18 @@ class GovernedTrainer:
         policy: GovernancePolicy,
         optimizer: GovernedAdamW,
         config: TrainingConfig,
+        *,
+        authority: TicketAuthority | None = None,
     ) -> None:
         self.model = model
         self.policy = policy
         self.registry = policy.registry
         self.optimizer = optimizer
         self.config = config
+        self.authority = authority
+        if authority is not None:
+            self.model.set_authority(authority)
+            self.optimizer.set_authority(authority)
 
         use_cuda = config.device == "cuda" and torch.cuda.is_available()
         self.device = torch.device("cuda" if use_cuda else "cpu")
@@ -83,8 +89,9 @@ class GovernedTrainer:
         num_steps: int,
         manifest: DatasetManifest,
         split_role: str = "train",
+        ticket: Ticket | None = None,
     ) -> StageSummary:
-        """Train on one compartment with pre/post public SHA-256 digests and Ω freeze checks."""
+        """Train on one compartment with G1-G5 lifecycle gates, pre/post SHA-256 digests, and Ω freeze checks."""
         if num_steps <= 0:
             dig = self.optimizer.group_state_digest("public")
             return StageSummary(
@@ -102,20 +109,37 @@ class GovernedTrainer:
                 public_unchanged=True,
             )
 
+        if ticket is None:
+            if self.authority is not None:
+                raise PolicyViolationError(
+                    f"Trainer self-minting is forbidden when TicketAuthority is configured; "
+                    f"pass an authority-signed stage ticket for domain={domain!r}"
+                )
+            active_ticket = Ticket.for_training(self.registry, domain)
+        else:
+            active_ticket = ticket
+
+        self.optimizer.configure_domain_schedule_if_default(
+            domain, total_steps=num_steps, warmup_steps=self.config.warmup_steps
+        )
+
         self.model.train()
-        ticket = Ticket.for_training(self.registry, domain)
+        dom_bit = self.registry.bit(domain)
         grad_accum = max(1, self.config.grad_accum_steps)
         total_micro_batches = num_steps * grad_accum
 
         batch_iter = ingestor.open_domain_batches(
             domain=domain,
-            ticket=ticket,
+            ticket=active_ticket,
             max_batches=total_micro_batches,
             manifest=manifest,
             split_role=split_role,
+            authority=self.authority,
         )
         if is_denied(batch_iter):
-            raise RuntimeError(f"Gate G_1 denied ingestion for authorized training domain {domain!r}")
+            raise PolicyViolationError(
+                f"Gate G_1 denied ingestion for training domain {domain!r}"
+            )
 
         frozen_groups = [
             d for d in self.registry.domains if not self.policy.omega_allows(domain, d)
@@ -137,7 +161,7 @@ class GovernedTrainer:
                     break
                 input_ids = batch.input_ids.to(self.device, non_blocking=True)
                 target_ids = batch.target_ids.to(self.device, non_blocking=True)
-                # Keep token_prov on CPU so BOS checks run without GPU->CPU syncs
+                # Keep token_prov on CPU so BOS/provenance checks run without GPU->CPU syncs
                 token_prov_cpu = batch.token_prov
                 tokens_processed += int(input_ids.numel())
 
@@ -146,16 +170,37 @@ class GovernedTrainer:
                     dtype=self.amp_dtype,
                     enabled=self.amp_enabled,
                 ):
-                    out = self.model(input_ids=input_ids, ticket=ticket, token_prov=token_prov_cpu)
-                    if out.denied or out.logits is None:
-                        raise RuntimeError(f"Model forward denied during '{domain}' training")
-                    loss = F.cross_entropy(
-                        out.logits.float().reshape(-1, self.model.config.vocab_size),
-                        target_ids.reshape(-1),
+                    out = self.model(
+                        input_ids=input_ids, ticket=active_ticket, token_prov=token_prov_cpu
                     )
+                    if out.denied or out.logits is None:
+                        raise PolicyViolationError(
+                            f"Gate G_2 forward denied during '{domain}' training"
+                        )
+                    loss = governed_cross_entropy(
+                        out,
+                        target_ids,
+                        ticket=active_ticket,
+                        vocab_size=self.model.config.vocab_size,
+                        req_domains_mask=dom_bit,
+                        authority=self.authority,
+                    )
+                    if is_denied(loss):
+                        raise PolicyViolationError(
+                            f"Gate G_3 loss calculation denied during '{domain}' training"
+                        )
                     scaled_loss = loss / grad_accum
 
-                scaled_loss.backward()
+                bwd_ok = governed_backward(
+                    scaled_loss,
+                    ticket=active_ticket,
+                    req_domains_mask=dom_bit,
+                    authority=self.authority,
+                )
+                if is_denied(bwd_ok):
+                    raise PolicyViolationError(
+                        f"Gate G_4 backward pass denied during '{domain}' training"
+                    )
                 step_loss += float(loss.item()) / grad_accum
 
             should_verify = (
@@ -163,12 +208,16 @@ class GovernedTrainer:
                 or step == num_steps
                 or (self.config.audit_every > 0 and step % self.config.audit_every == 0)
             )
-            self.optimizer.step(
+            step_flags = self.optimizer.step(
                 batch_domain=domain,
-                ticket=ticket,
+                ticket=active_ticket,
                 grad_clip=self.config.grad_clip,
                 verify_freeze=should_verify,
             )
+            if not step_flags.get(domain, False):
+                raise PolicyViolationError(
+                    f"Gate G_5 optimizer transition denied during '{domain}' training"
+                )
             if should_verify:
                 freeze_audits_passed += 1
 
@@ -219,6 +268,8 @@ class GovernedTrainer:
         num_batches: int = 4,
         active_experts: list[str] | None = None,
         manifest: DatasetManifest | None = None,
+        ingest_ticket: Ticket | None = None,
+        eval_ticket: Ticket | None = None,
     ) -> dict[str, Any]:
         """Evaluate cross-entropy loss and perplexity on held-out document-level split."""
         was_training = self.model.training
@@ -229,21 +280,32 @@ class GovernedTrainer:
         else:
             experts = list(active_experts)
 
+        if self.authority is not None and (ingest_ticket is None or eval_ticket is None):
+            if was_training:
+                self.model.train()
+            raise PolicyViolationError(
+                "Trainer self-minting is forbidden when TicketAuthority is configured; "
+                "pass signed ingest_ticket and eval_ticket"
+            )
+
         # Ingest requires domain bit; inference ticket grants requested capabilities/experts
-        ingest_ticket = Ticket.for_domain_inference(
+        eff_ingest_ticket = ingest_ticket or Ticket.for_domain_inference(
             self.registry, domains=["public", domain], active_experts=experts
         )
         batch_iter = ingestor.open_domain_batches(
             domain=domain,
-            ticket=ingest_ticket,
+            ticket=eff_ingest_ticket,
             max_batches=num_batches,
             manifest=manifest,
             split_role="val",
+            authority=self.authority,
         )
         if is_denied(batch_iter):
-            raise RuntimeError(f"Gate G_1 denied held-out eval stream for {domain!r}")
+            if was_training:
+                self.model.train()
+            raise PolicyViolationError(f"Gate G_1 denied held-out eval stream for {domain!r}")
 
-        eval_ticket = (
+        eff_eval_ticket = eval_ticket or (
             Ticket.for_public_inference(self.registry)
             if not experts
             else Ticket.for_domain_inference(
@@ -271,13 +333,22 @@ class GovernedTrainer:
                 dtype=self.amp_dtype,
                 enabled=self.amp_enabled,
             ):
-                out = self.model(input_ids=input_ids, ticket=eval_ticket, token_prov=prov)
+                out = self.model(input_ids=input_ids, ticket=eff_eval_ticket, token_prov=prov)
                 if out.denied or out.logits is None:
-                    raise RuntimeError(f"Eval forward denied for domain={domain!r}")
-                loss = F.cross_entropy(
-                    out.logits.float().reshape(-1, self.model.config.vocab_size),
-                    target_ids.reshape(-1),
+                    if was_training:
+                        self.model.train()
+                    raise PolicyViolationError(f"Eval forward denied for domain={domain!r}")
+                loss = governed_cross_entropy(
+                    out,
+                    target_ids,
+                    ticket=eff_eval_ticket,
+                    vocab_size=self.model.config.vocab_size,
+                    authority=self.authority,
                 )
+                if is_denied(loss):
+                    if was_training:
+                        self.model.train()
+                    raise PolicyViolationError(f"Gate G_3 denied eval loss for domain={domain!r}")
             n_tok = int(target_ids.numel())
             total_loss += float(loss.item()) * n_tok
             total_tokens += n_tok
@@ -321,10 +392,12 @@ class GovernedTrainer:
         ingestor: GovernedDataIngestor,
         manifest: DatasetManifest | None = None,
         split_role: str = "train",
+        stage_tickets: dict[str, Ticket] | None = None,
     ) -> tuple[list[StageSummary], DatasetManifest]:
         """Run Stage 1 (public foundation) followed by Stage 2 (isolated restricted experts)."""
         manifest = manifest or DatasetManifest()
         summaries: list[StageSummary] = []
+        tickets_map = stage_tickets or {}
 
         if self.config.public_steps > 0:
             summaries.append(
@@ -334,6 +407,7 @@ class GovernedTrainer:
                     num_steps=self.config.public_steps,
                     manifest=manifest,
                     split_role=split_role,
+                    ticket=tickets_map.get("public"),
                 )
             )
 
@@ -346,6 +420,7 @@ class GovernedTrainer:
                         num_steps=self.config.expert_steps_per_domain,
                         manifest=manifest,
                         split_role=split_role,
+                        ticket=tickets_map.get(dom),
                     )
                 )
 
@@ -361,11 +436,17 @@ class GovernedTrainer:
         tokenizer_path: str | Path | None = None,
         export_ticket: Ticket | None = None,
     ) -> Path:
-        """Persist per-compartment weights, optimizer states, policy, and evidence (requires B0_ACTION)."""
-        ticket = export_ticket or Ticket.for_checkpoint_export(self.registry)
-        if not ticket.is_authorized(OP_MASK_REGISTRY["checkpoint_export"]):
+        """Persist per-compartment weights, optimizer states, policy, and evidence (fail-closed without B0_ACTION)."""
+        if export_ticket is None:
             raise PolicyViolationError(
-                "Checkpoint export denied: requires B0_ACTION | B1_SESSION | B7_WEIGHT (0x83) and cond_byte=0x7F"
+                "Checkpoint export denied: explicit export_ticket with B0_ACTION (0x83) is required"
+            )
+        if not export_ticket.is_authorized(
+            OP_MASK_REGISTRY["checkpoint_export"], authority=self.authority
+        ):
+            raise PolicyViolationError(
+                "Checkpoint export denied: requires B0_ACTION | B1_SESSION | B7_WEIGHT (0x83), "
+                "cond_byte=0x7F, and valid authority signature"
             )
 
         out = Path(output_dir)

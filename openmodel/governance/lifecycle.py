@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
 import tempfile
 from pathlib import Path
 from typing import Any
 
 import torch
-import torch.nn.functional as F
 
 from openmodel.config import ModelConfig, TrainingConfig
 from openmodel.data.governed_loader import (
@@ -26,40 +24,15 @@ from openmodel.governance.authority import (
 )
 from openmodel.governance.optimizer import GovernedAdamW, partition_model_state
 from openmodel.governance.policy import default_openmodel_policy
+from openmodel.governance.primitives import (
+    BACKWARD_GRAD_MASK,
+    LOSS_CALC_MASK,
+    governed_backward,
+    governed_cross_entropy,
+)
 from openmodel.governance.sentinel import DENIED, PolicyViolationError, is_denied
-from openmodel.model.slm import GovernedOutput, OpenModelSLM
+from openmodel.model.slm import OpenModelSLM
 from openmodel.training.trainer import GovernedTrainer
-
-LOSS_CALC_MASK: int = int(GovBit.B6_TENSOR | GovBit.B1_SESSION)  # 0x42
-BACKWARD_GRAD_MASK: int = OP_MASK_REGISTRY["optimizer_learn"]  # 0xC2
-
-
-def governed_cross_entropy(
-    logits_or_output: GovernedOutput | torch.Tensor | Any,
-    targets: torch.Tensor,
-    ticket: Ticket,
-    vocab_size: int | None = None,
-) -> Any:
-    """Gate G_3: Execute loss computation only when inputs are non-DENIED and ticket permits 0x42."""
-    if is_denied(logits_or_output) or not ticket.is_authorized(LOSS_CALC_MASK):
-        return DENIED
-    if isinstance(logits_or_output, GovernedOutput):
-        if logits_or_output.denied or logits_or_output.logits is None:
-            return DENIED
-        logits = logits_or_output.logits
-    else:
-        logits = logits_or_output
-
-    v_dim = vocab_size if vocab_size is not None else int(logits.shape[-1])
-    return F.cross_entropy(logits.float().reshape(-1, v_dim), targets.reshape(-1))
-
-
-def governed_backward(loss: Any, ticket: Ticket) -> bool | Any:
-    """Gate G_4: Execute backward pass only when loss is non-DENIED and ticket permits 0xC2."""
-    if is_denied(loss) or not ticket.is_authorized(BACKWARD_GRAD_MASK):
-        return DENIED
-    loss.backward()
-    return True
 
 
 def verify_complete_lifecycle_g1_g7(
@@ -181,21 +154,42 @@ def verify_complete_lifecycle_g1_g7(
     ) ** 0.5
     pub_grad_present = any(p.grad is not None for p in parts["public"].params)
 
-    # 4-way distinction check for requires_grad=False frozen parameter vs governed dispatch
-    frozen_probe_ok = True
+    # 4-way distinction check: contrast conventional requires_grad=False (which STILL executes in
+    # forward and influences outputs,unlike absent/denied governed ops where dispatches==0) against:
+    # (a) absent expert (requires_grad=True, dispatches==0, denials==0, grad is None),
+    # (b) denied expert (requires_grad=True, dispatches==0, denials>0, output is DENIED), and
+    # (c) Ω-frozen public group (requires_grad=True, dispatches>0, grad!=None after G4, yet G5 preserves
+    #     exact weights + warm AdamW moments + scheduler state).
+    absent_structural_disconnect_ok = all(
+        p.requires_grad and p.grad is None for p in parts["financial"].params
+    )
     sample_med_p = parts["medical"].params[0]
     sample_med_p.requires_grad_(False)
+    model.reset_counters()
     model.zero_grad(set_to_none=True)
     out_frozen_test = model(in_ids, med_train_ticket, token_prov=batch.token_prov)
+    counts_frozen_test = model.total_dispatch_counts()
     loss_f = governed_cross_entropy(out_frozen_test, tgt_ids, med_train_ticket, config.vocab_size)
     governed_backward(loss_f, med_train_ticket)
-    frozen_probe_ok = (sample_med_p.grad is None) and (not sample_med_p.requires_grad)
+    # Unlike absent/denied gates (0 dispatches), requires_grad=False STILL dispatches the medical expert
+    frozen_probe_ok = (
+        absent_structural_disconnect_ok
+        and (not out_frozen_test.denied)
+        and (counts_frozen_test["dispatches"]["medical"] > 0)
+        and (counts_frozen_test["denials"]["medical"] == 0)
+        and (sample_med_p.grad is None)
+    )
     sample_med_p.requires_grad_(True)
     model.zero_grad(set_to_none=True)
 
-    # G5: Optimizer transition (denied -> unchanged digests; authorized -> medical mutates, public frozen)
+    # G5: Optimizer transition (pre-warm public moments first so freeze check covers non-empty AdamW state)
     lr_by_dom = {d: 1e-3 for d in reg.domains}
     gov_opt = GovernedAdamW(model, policy, lr_by_domain=lr_by_dom)
+    pub_train_ticket = Ticket.for_training(reg, "public")
+    out_pub_warm = model(in_ids, pub_train_ticket, token_prov=pub_prov)
+    loss_pub_warm = governed_cross_entropy(out_pub_warm, tgt_ids, pub_train_ticket, config.vocab_size)
+    governed_backward(loss_pub_warm, pub_train_ticket)
+    gov_opt.step("public", pub_train_ticket, grad_clip=1.0, verify_freeze=True)
     dig_before = gov_opt.all_group_digests()
 
     bad_g5_ticket = Ticket(
@@ -236,6 +230,15 @@ def verify_complete_lifecycle_g1_g7(
             trainer.save_checkpoint(ckpt_denied_dir, manifest=manifest, export_ticket=bad_g6_ticket)
         except PolicyViolationError:
             g6_denied_ok = not ckpt_denied_dir.exists()
+
+        # Also verify omitting export_ticket fails closed (no allow-by-default fallback)
+        ckpt_none_dir = Path(tmpdir) / "none_ckpt"
+        g6_none_denied_ok = False
+        try:
+            trainer.save_checkpoint(ckpt_none_dir, manifest=manifest, export_ticket=None)
+        except PolicyViolationError:
+            g6_none_denied_ok = not ckpt_none_dir.exists()
+        g6_denied_ok = g6_denied_ok and g6_none_denied_ok
 
         ckpt_ok_dir = Path(tmpdir) / "ok_ckpt"
         trainer.save_checkpoint(

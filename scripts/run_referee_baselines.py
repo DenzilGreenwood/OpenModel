@@ -656,10 +656,13 @@ def run_part2_downgrade_latency_curve(
 
 
 def run_part3_tiwari_vs_openmodel_composition(dev: torch.device) -> dict[str, Any]:
-    print("\n=== Part 3: Zero-Joint-Training Composition (Tiwari Static Multi-Expert vs OpenModel Scoped KV) ===")
+    print("\n=== Part 3: Zero-Joint-Training Composition (Simplified Tiwari Reimpl. vs OpenModel Scoped KV) ===")
     cfg = MODEL_PRESETS["slm-35m"]
     reg = DomainRegistry(cfg.domains)
-    policy = default_openmodel_policy(reg)
+    policy = default_openmodel_policy(
+        reg,
+        permitted_joint_clearances=(reg.mask(["public", "medical", "financial"]),),
+    )
     tok = OpenModelTokenizer.load(ROOT / "artifacts/tokenizer/openmodel_bpe.json")
     cases = _build_latin_cases()
 
